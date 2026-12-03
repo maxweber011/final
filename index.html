@@ -669,11 +669,13 @@
     justify-content: center;
     font-size: clamp(13px, 4vw, 18px);
     font-weight: 700;
-    padding: 0 12px;
+    padding: 0 10px;
     color: #eef2fb;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
     text-align: center;
-    white-space: nowrap;
+    white-space: normal;      /* длинная фраза аккуратно встанет в 2 строки */
+    overflow-wrap: break-word;
+    line-height: 1.14;
     overflow: hidden;
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(0, 0, 0, 0.16));
@@ -1385,7 +1387,7 @@
     "🥃 самбука",
     "🚬 сигареты",
     "🍽️ ужин в ресторане",
-    "📺 запись голубого огонька 1986",
+    "📺 голубой огонёк 1986",
     "⛵ яхта",
     "🚁 вертолёт (без винта)",
     "🏝️ половина острова",
@@ -1464,7 +1466,8 @@
   let isStopping = false;      // кнопка нажата — идёт выбег
   let spinPhase = "idle";      // idle | up | holding | stopped
   let holdTimerId = null;      // отложенное торможение после томления
-  let speedBoost = 1;          // рывок барабана сразу после нажатия кнопки
+  let boostTarget = 1;         // цель рывка скорости (ставится при нажатии кнопки)
+  let boostNow = 1;            // текущий множитель скорости — плавно догоняет цель
   let totalItemsCount = 0;
   let lastTickRow = 0;
 
@@ -1497,7 +1500,8 @@
     // Сброс следов прошлого прогона: инлайн-переход от stopSlot,
     // карточка победителя, классы состояния и кнопка
     clearTimeout(holdTimerId);
-    speedBoost = 1;
+    boostTarget = 1;
+    boostNow = 1;
     track.style.transition = "none";
     track.style.transform = "translateY(0px)";
     machine.classList.remove("stopped-flash", "surge");
@@ -1520,7 +1524,9 @@
       } else {
         const dt = Math.min(ts - lastTs, 48); // кап на случай троттлинга вкладки
         const elapsed = ts - startedAt;
-        const speedMax = SPIN_MAX * speedBoost;
+        // рывок плавный: множитель скорости экспоненциально догоняет цель
+        boostNow += (boostTarget - boostNow) * Math.min(1, dt / 220);
+        const speedMax = SPIN_MAX * boostNow;
         const speed = elapsed < SPIN_UP_MS
           ? speedMax * Math.pow(elapsed / SPIN_UP_MS, 1.5)
           : speedMax;
@@ -1555,7 +1561,8 @@
   function brakeAndReveal() {
     isStopping = true;
     spinPhase = "stopped";
-    speedBoost = 1;
+    boostTarget = 1;
+    boostNow = 1;
     cancelAnimationFrame(animFrameId);
 
     const track = document.getElementById("slotTrack");
@@ -1635,8 +1642,8 @@
     if (isStopping || spinPhase === "stopped" || spinPhase === "holding") return;
     pushBtn.classList.add("pressed", "used");
     setTimeout(() => pushBtn.classList.remove("pressed"), 180);
-    // мгновенный отклик: барабан рвёт с места, гирлянда стробит
-    speedBoost = 2.1;
+    // мгновенный отклик: барабан плавно разгоняется, гирлянда стробит
+    boostTarget = 2.2;
     document.querySelector(".slot-machine").classList.add("surge");
     sfxClunk(true);
     stopSlot();
