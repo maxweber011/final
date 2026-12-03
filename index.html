@@ -393,7 +393,7 @@
   }
 
   /* билет-победитель накладывается на автомат (с лёгким запасом по краям),
-     пока скрыт — не перехватывает клики по рычагу */
+     пока скрыт — не перехватывает клики по кнопке */
   .ticket-tilt {
     position: absolute;
     inset: -14px;
@@ -417,9 +417,9 @@
     width: 100%;
     position: relative;
     background: linear-gradient(168deg, #3d4c85 0%, #26325c 42%, #182138 78%, #10182e 100%);
-    border: 2px solid #46589b;
+    border: 1.5px solid #46589b;
     border-radius: 22px;
-    padding: 14px;
+    padding: 10px;
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.09), inset 0 -6px 14px rgba(0, 0, 0, 0.4);
   }
 
@@ -523,11 +523,11 @@
     flex: 1;
     height: 180px; /* 3 строки по 60px */
     background: #0d1321;
-    border: 2px solid #2b3a67;
-    border-radius: 16px;
+    border: 1px solid #2b3a67;
+    border-radius: 14px;
     overflow: hidden;
     position: relative;
-    box-shadow: inset 0 14px 20px rgba(0,0,0,0.75), inset 0 -14px 20px rgba(0,0,0,0.75);
+    box-shadow: inset 0 12px 14px rgba(0,0,0,0.75), inset 0 -12px 14px rgba(0,0,0,0.75);
   }
 
   /* Подсветка центральной (выигрышной) строки */
@@ -554,74 +554,59 @@
     background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.09) 46%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.07) 54%, transparent 58%);
   }
 
-  .lever {
-    position: relative;
-    width: 30px;
-    height: 168px;
+  /* круглая красная кнопка: останавливает барабан */
+  .push-button {
     flex: none;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    border: 4px solid #9aa3cc;
+    background: radial-gradient(circle at 32% 28%, #ff8fa3 0%, #ff2a55 45%, #b30023 100%);
+    color: #fff;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
     cursor: pointer;
     outline: none;
-    touch-action: none; /* протягивание пальцем — без прокрутки страницы */
+    user-select: none;
+    touch-action: manipulation;
+    box-shadow:
+      0 0 24px rgba(255, 42, 85, 0.55),
+      0 8px 18px rgba(0, 0, 0, 0.5),
+      inset 0 -6px 12px rgba(0, 0, 0, 0.35),
+      inset 0 3px 6px rgba(255, 255, 255, 0.35);
+    transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.2s;
   }
 
-  .lever-arm {
-    position: absolute;
-    bottom: 34px;
-    left: 50%;
-    width: 9px;
-    height: 98px;
-    margin-left: -4.5px;
-    border-radius: 6px;
-    background: linear-gradient(90deg, #aeb6d4 0%, #5c6490 70%, #3a4166 100%);
-    transform-origin: 50% 100%;
-    transform: rotate(6deg);
-    transition: transform 0.1s ease-out;
+  .push-button:hover { filter: brightness(1.08); }
+
+  .push-button:focus-visible {
+    box-shadow:
+      0 0 0 3px rgba(255, 255, 255, 0.45),
+      0 0 24px rgba(255, 42, 85, 0.55),
+      0 8px 18px rgba(0, 0, 0, 0.5),
+      inset 0 -6px 12px rgba(0, 0, 0, 0.35),
+      inset 0 3px 6px rgba(255, 255, 255, 0.35);
   }
 
-  /* возврат руки рычага пружиной после отпускания */
-  .lever.snap-back .lever-arm {
-    transition: transform 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+  .push-button:active,
+  .push-button.pressed {
+    transform: translateY(3px) scale(0.96);
+    box-shadow:
+      0 0 14px rgba(255, 42, 85, 0.45),
+      0 3px 8px rgba(0, 0, 0, 0.55),
+      inset 0 -3px 8px rgba(0, 0, 0, 0.4),
+      inset 0 2px 4px rgba(255, 255, 255, 0.25);
   }
 
-  .lever-ball {
-    position: absolute;
-    top: -17px;
-    left: 50%;
-    width: 26px;
-    height: 26px;
-    margin-left: -13px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 32% 28%, #ff9db1 0%, #ff2a55 55%, #99001f 100%);
-    box-shadow: 0 0 16px rgba(255, 42, 85, 0.75), inset 0 -3px 6px rgba(0, 0, 0, 0.35);
-    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
-  }
-
-  .lever:hover .lever-ball,
-  .lever:focus-visible .lever-ball {
-    transform: scale(1.14);
-    box-shadow: 0 0 22px rgba(255, 42, 85, 0.95), inset 0 -3px 6px rgba(0, 0, 0, 0.35);
-  }
-
-  .lever:focus-visible .lever-ball {
-    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.45), 0 0 22px rgba(255, 42, 85, 0.95);
-  }
-
-  .lever-base {
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    width: 30px;
-    height: 40px;
-    margin-left: -15px;
-    border-radius: 8px;
-    background: linear-gradient(180deg, #4a5480 0%, #232a47 100%);
-    border: 1px solid #5a659b;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
-  }
-
-  .lever.pulled {
+  /* после нажатия кнопка гаснет до следующего прогона */
+  .push-button.used {
     pointer-events: none;
-    opacity: 0.8;
+    cursor: default;
+    filter: saturate(0.35) brightness(0.7);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 -4px 10px rgba(0, 0, 0, 0.4);
   }
 
   .slot-track {
@@ -636,7 +621,7 @@
 
   /* вспышка корпуса при лязге остановки */
   .slot-machine.stopped-flash .slot-window {
-    box-shadow: inset 0 14px 20px rgba(0, 0, 0, 0.75), inset 0 -14px 20px rgba(0, 0, 0, 0.75),
+    box-shadow: inset 0 12px 14px rgba(0, 0, 0, 0.75), inset 0 -12px 14px rgba(0, 0, 0, 0.75),
                 0 0 26px rgba(255, 209, 102, 0.5);
   }
 
@@ -904,6 +889,61 @@
     color: #5a3d00;
   }
 
+  /* ================= МЕЖЭКРАННЫЙ ТОСТ ================= */
+  .toast-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 42%, rgba(27, 40, 69, 0.94) 0%, rgba(9, 13, 22, 0.97) 100%);
+    opacity: 0;
+  }
+
+  .toast-overlay.show { display: flex; animation: toastFade 0.45s ease forwards; }
+  .toast-overlay.hide { animation: toastFadeOut 0.4s ease forwards; }
+
+  @keyframes toastFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes toastFadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+  .toast-card {
+    max-width: 400px;
+    padding: 26px 24px;
+    text-align: center;
+  }
+
+  .toast-glass-svg {
+    width: 108px;
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 8px 26px rgba(245, 183, 0, 0.35));
+    transform-origin: 50% 92%;
+    animation: toastCheer 2.9s ease-in-out infinite;
+  }
+
+  @keyframes toastCheer {
+    0%, 100% { transform: rotate(-6deg) translateY(0); }
+    50% { transform: rotate(6deg) translateY(-5px); }
+  }
+
+  .toast-text {
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.45;
+    margin-top: 16px;
+    color: #fff;
+    text-shadow: 0 2px 16px rgba(245, 183, 0, 0.35);
+  }
+
+  .toast-sub {
+    margin-top: 10px;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
   /* кнопка вкл/выкл музыки */
   #musicToggle {
     position: fixed;
@@ -936,13 +976,10 @@
   }
 
   @media (max-width: 370px) {
-    .slot-machine { padding: 10px; }
+    .slot-machine { padding: 8px; }
     .machine-row { gap: 6px; }
     .arrow-indicator { font-size: 26px; }
-    .lever { width: 24px; height: 140px; }
-    .lever-arm { height: 78px; bottom: 28px; }
-    .lever-ball { width: 22px; height: 22px; margin-left: -11px; top: -14px; }
-    .lever-base { width: 24px; height: 34px; margin-left: -12px; }
+    .push-button { width: 60px; height: 60px; font-size: 13px; border-width: 3px; }
   }
 </style>
 </head>
@@ -951,6 +988,75 @@
 <canvas id="confetti"></canvas>
 <button id="musicToggle" title="Музыка вкл/выкл" aria-label="Включить или выключить музыку">🔊</button>
 
+<!-- межэкранный тост перед переходом в следующее окно -->
+<div class="toast-overlay" id="toastOverlay" aria-hidden="true">
+  <div class="toast-card">
+    <svg class="toast-glass-svg" viewBox="0 0 80 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Бокал шампанского с пузырьками">
+      <defs>
+        <linearGradient id="tgLiquid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fff3c4"/>
+          <stop offset="45%" stop-color="#ffd166"/>
+          <stop offset="100%" stop-color="#e8930c"/>
+        </linearGradient>
+        <clipPath id="tgBowlClip">
+          <path d="M 19 10 L 61 10 C 61 50 51 76 40 80 C 29 76 19 50 19 10 Z"/>
+        </clipPath>
+      </defs>
+
+      <!-- тёплое сияние за бокалом -->
+      <circle cx="40" cy="78" r="54" fill="#ffd166" opacity="0.08">
+        <animate attributeName="r" values="50;58;50" dur="2.8s" repeatCount="indefinite"/>
+      </circle>
+
+      <!-- искры вокруг -->
+      <g fill="#ffe9a3">
+        <path d="M 66 26 L 67.6 31 L 72 32.6 L 67.6 34.2 L 66 39.2 L 64.4 34.2 L 60 32.6 L 64.4 31 Z">
+          <animate attributeName="opacity" values="0.15;1;0.15" dur="1.8s" repeatCount="indefinite"/>
+        </path>
+        <path d="M 12 44 L 13.4 48.2 L 17.6 49.6 L 13.4 51 L 12 55.2 L 10.6 51 L 6.4 49.6 L 10.6 48.2 Z" transform="scale(0.85)">
+          <animate attributeName="opacity" values="1;0.12;1" dur="2.3s" repeatCount="indefinite"/>
+        </path>
+        <path d="M 63 96 L 64.1 99.3 L 67.4 100.4 L 64.1 101.5 L 63 104.8 L 61.9 101.5 L 58.6 100.4 L 61.9 99.3 Z">
+          <animate attributeName="opacity" values="0.1;0.95;0.1" dur="1.5s" begin="0.6s" repeatCount="indefinite"/>
+        </path>
+      </g>
+
+      <!-- флют -->
+      <path d="M 38.8 80 L 41.2 80 L 41.2 138 L 38.8 138 Z" fill="rgba(255,255,255,0.35)"/>
+      <ellipse cx="40" cy="142" rx="17" ry="4.5" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.45)" stroke-width="1.3"/>
+
+      <path d="M 19 10 L 61 10 C 61 50 51 76 40 80 C 29 76 19 50 19 10 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+      <ellipse cx="40" cy="10" rx="21" ry="4" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+
+      <g clip-path="url(#tgBowlClip)">
+        <rect x="14" y="26" width="52" height="60" fill="url(#tgLiquid)"/>
+        <ellipse cx="40" cy="27" rx="20" ry="3.4" fill="#fff7d9" opacity="0.85"/>
+        <g fill="#ffffff">
+          <circle cx="33" cy="66" r="1.6">
+            <animate attributeName="cy" values="70;18" dur="1.7s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0;0.95;0" dur="1.7s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="46" cy="60" r="2">
+            <animate attributeName="cy" values="72;20" dur="2.1s" begin="0.4s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0;0.9;0" dur="2.1s" begin="0.4s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="40" cy="64" r="1.3">
+            <animate attributeName="cy" values="68;16" dur="1.4s" begin="0.9s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0;0.85;0" dur="1.4s" begin="0.9s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="36" cy="58" r="1.1">
+            <animate attributeName="cy" values="66;22" dur="1.9s" begin="1.3s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0;0.8;0" dur="1.9s" begin="1.3s" repeatCount="indefinite"/>
+          </circle>
+        </g>
+        <path d="M 26 20 C 26 40 30 58 34 66" stroke="rgba(255,255,255,0.5)" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.6"/>
+      </g>
+    </svg>
+    <p class="toast-text" id="toastText"></p>
+    <p class="toast-sub" id="toastSub"></p>
+  </div>
+</div>
+
 <div class="app">
 
   <!-- ЭКРАН 1: УЧАСТНИКИ И БИЛЕТЫ -->
@@ -958,7 +1064,7 @@
     <h1>Новогодний тираж 2027</h1>
     <p class="subtitle">Все билеты первого тура в сборе</p>
     <div class="tickets-list" id="ticketsList"></div>
-    <button class="btn" onclick="goToScreen(2)">Узнать, какой приз</button>
+    <button class="btn" onclick="toastThen(2)">Узнать, какой приз</button>
   </section>
 
   <!-- ЭКРАН 2: ЛОЖНЫЕ ПРИЗЫ -->
@@ -973,11 +1079,8 @@
       <div class="fake-item">🐕 Видео с собакой на море</div>
       <div class="fake-item">🌵 Кактус, переживший три переезда</div>
       <div class="fake-item">⏰ Будильник из 1985 года (звенит как в последний раз)</div>
-      <div class="fake-item">🎩 Шляпа-невидимка (кто нашёл — тот молодец)</div>
-      <div class="fake-item">🐌 Улитка-курьер (доставка к 2037 году)</div>
-      <div class="fake-item">📻 Радиола «Огонёк» — поёт даже без розетки</div>
     </div>
-    <button class="btn btn-magic" onclick="goToScreen(3)">✨ Применить волшебство</button>
+    <button class="btn btn-magic" onclick="toastThen(3)">✨ Применить волшебство</button>
   </section>
 
   <!-- ЭКРАН 3: ГОРШОК С ЗЕЛЬЕМ -->
@@ -1004,7 +1107,7 @@
         <span class="wisp-spark w2"></span>
         <span class="wisp-spark w3"></span>
       </div>
-      <div class="cauldron" id="cauldron" role="button" tabindex="0" aria-label="Нажми на котёл, чтобы заварить главный приз" title="Нажми на котёл!" onclick="startSlotScreen()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();startSlotScreen();}">
+      <div class="cauldron" id="cauldron" role="button" tabindex="0" aria-label="Нажми на котёл, чтобы заварить главный приз" title="Нажми на котёл!" onclick="toastThen(4)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toastThen(4);}">
         <div class="cauldron-halo"></div>
         <svg class="cauldron-svg" viewBox="0 0 260 232" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Котёл с кипящим зельем над живым огнём">
           <defs>
@@ -1180,7 +1283,7 @@
   <!-- ЭКРАН 4: БАРАБАН И ПОБЕДИТЕЛЬ -->
   <section class="screen" id="screen4">
     <h1>Определяем Главный Приз</h1>
-    <p class="subtitle">Дёрни рычаг, чтобы узнать обладателя</p>
+    <p class="subtitle">Нажми красную кнопку — узнаешь обладателя</p>
 
     <div class="slot-wrapper">
       <div class="slot-machine">
@@ -1202,12 +1305,7 @@
             <div class="slot-glass"></div>
             <div class="countdown" id="countdown" aria-hidden="true"></div>
           </div>
-          <div class="lever" id="lever" role="button" tabindex="0" aria-label="Протяни рычаг вниз до упора, чтобы остановить барабан" title="Потяни рычаг вниз!">
-            <div class="lever-arm">
-              <div class="lever-ball"></div>
-            </div>
-            <div class="lever-base"></div>
-          </div>
+          <div class="push-button" id="pushButton" role="button" tabindex="0" aria-label="Нажми красную кнопку, чтобы остановить барабан" title="Жми!">ЖМИ!</div>
         </div>
       </div>
 
@@ -1303,14 +1401,56 @@
     document.getElementById("screen" + num).classList.add("active");
   }
 
+  // ===== Новогодний тост перед переходом между окнами =====
+  const TOAST_MS = 2900;       // сколько висит тост
+  const TOASTS = [
+    { text: "Поднимем бокалы — Дед Мороз уже достаёт свой фонд подарков!", sub: "Счастливого 2027-го" },
+    { text: "За чудеса: пусть даже прищепки станут золотыми!", sub: "Бокал вверх — и к котлу" },
+    { text: "Последний глоток — и решается судьба главного приза!", sub: "Не выдыхай раньше времени" }
+  ];
+  let toastIndex = 0;
+  let toastBusy = false;
+
+  function toastThen(nextScreen) {
+    if (toastBusy) return;
+    toastBusy = true;
+    const t = TOASTS[toastIndex % TOASTS.length];
+    toastIndex++;
+    document.getElementById("toastText").textContent = t.text;
+    document.getElementById("toastSub").textContent = t.sub;
+    const overlay = document.getElementById("toastOverlay");
+    overlay.classList.remove("hide");
+    overlay.classList.add("show");
+    overlay.setAttribute("aria-hidden", "false");
+    sfxClink();
+    setTimeout(() => {
+      overlay.classList.remove("show");
+      overlay.classList.add("hide");
+      setTimeout(() => {
+        overlay.classList.remove("hide");
+        overlay.setAttribute("aria-hidden", "true");
+        toastBusy = false;
+        if (nextScreen === 4) startSlotScreen(); else goToScreen(nextScreen);
+      }, 420);
+    }, TOAST_MS);
+  }
+
+  // звон бокалов: два высоких колокольчика
+  function sfxClink() {
+    if (!audioCtx || !isSoundOn) return;
+    const t = audioCtx.currentTime + 0.02;
+    bellNote(91, t, 0.09);
+    bellNote(96, t + 0.09, 0.07);
+  }
+
   // Логика барабана (Экран 4): механика с разгоном, выбегом и отскоком
   const ITEM_HEIGHT = 60;
   const SPIN_MAX = 68;         // px/с на полном ходу — медленное чтение слов
   const SPIN_UP_MS = 1100;     // время разгона до полного хода
-  const HOLD_MS = 3000;        // после рычага барабан ещё крутится на полном ходу
+  const HOLD_MS = 3000;        // после нажатия кнопки барабан ещё крутится на полном ходу
   let animFrameId = null;
   let currentY = 0;
-  let isStopping = false;      // рычаг дернули — идёт выбег
+  let isStopping = false;      // кнопка нажата — идёт выбег
   let spinPhase = "idle";      // idle | up | holding | stopped
   let holdTimerId = null;      // отложенное торможение после томления
   let totalItemsCount = 0;
@@ -1343,7 +1483,7 @@
     lastTickRow = 0;
 
     // Сброс следов прошлого прогона: инлайн-переход от stopSlot,
-    // карточка победителя, классы состояния и рычаг
+    // карточка победителя, классы состояния и кнопка
     clearTimeout(holdTimerId);
     track.style.transition = "none";
     track.style.transform = "translateY(0px)";
@@ -1354,7 +1494,7 @@
     if (cd) { cd.classList.remove("show"); cd.textContent = ""; }
     const tiltNow = document.querySelector(".ticket-tilt");
     if (tiltNow) tiltNow.style.transform = "";
-    resetLever();
+    resetPushButton();
 
     // Скорость привязана ко времени, а не к кадрам: разгон → полный ход
     let lastTs = null;
@@ -1392,7 +1532,7 @@
 
   function stopSlot() {
     if (isStopping || spinPhase === "stopped" || spinPhase === "holding") return;
-    // Томление: после рычага барабан ещё идёт на полном ходу HOLD_MS,
+    // Томление: после нажатия кнопки барабан ещё идёт на полном ходу HOLD_MS,
     // и только потом тормозит до джекпот-строки
     spinPhase = "holding";
     holdTimerId = setTimeout(brakeAndReveal, HOLD_MS);
@@ -1473,84 +1613,29 @@
     o.start(t); o.stop(t + 0.18);
   }
 
-  // ===== Рычаг: протягивание рукой с храповиком, кланк и возврат пружиной =====
-  const leverEl = document.getElementById("lever");
-  const leverArm = leverEl.querySelector(".lever-arm");
-  let dragState = null;
-  const LEVER_TRAVEL_PX = 72;   // ход руки вниз для полного срабатывания
-  const LEVER_STEPS = 6;        // щелчков храповика на полный ход
+  // ===== Круглая красная кнопка: стоп барабана =====
+  const pushBtn = document.getElementById("pushButton");
 
-  function setLeverAngle(p, springBack = false) {
-    leverEl.classList.toggle("snap-back", springBack);
-    leverArm.style.transform = `rotate(${6 + Math.max(0, Math.min(1, p)) * 46}deg)`;
+  function pressPushButton() {
+    if (isStopping || spinPhase === "stopped" || spinPhase === "holding") return;
+    pushBtn.classList.add("pressed", "used");
+    setTimeout(() => pushBtn.classList.remove("pressed"), 180);
+    sfxClunk(true);
+    stopSlot();
   }
 
-  function resetLever() {
-    dragState = null;
-    leverEl.classList.remove("pulled", "snap-back");
-    setLeverAngle(0);
+  function resetPushButton() {
+    pushBtn.classList.remove("used", "pressed");
   }
 
-  function releaseLever(commit) {
-    if (!dragState) return;
-    dragState = null;
-    if (commit && !isStopping && spinPhase !== "stopped" && spinPhase !== "holding") {
-      leverEl.classList.add("pulled");
-      sfxClunk(true);
-      setLeverAngle(1.1);
-      setTimeout(() => setLeverAngle(0, true), 240);
-      stopSlot();
-    } else {
-      sfxSpring();
-      setLeverAngle(0, true);
-    }
-  }
-
-  leverEl.addEventListener("pointerdown", e => {
-    if (isStopping || spinPhase === "stopped" || spinPhase === "holding") return; // после дёргания рычаг мёртв
-    dragState = { y0: e.clientY, pulled: 0, lastStep: 0 };
-    leverEl.setPointerCapture(e.pointerId);
-    leverEl.classList.remove("pulled");
+  pushBtn.addEventListener("click", e => {
     e.preventDefault();
+    pressPushButton();
   });
-
-  leverEl.addEventListener("pointermove", e => {
-    if (!dragState) return;
-    const p = Math.max(0, Math.min(1, (e.clientY - dragState.y0) / LEVER_TRAVEL_PX));
-    dragState.pulled = p;
-    setLeverAngle(p);
-    const step = Math.floor(p * LEVER_STEPS);
-    if (step !== dragState.lastStep) {
-      dragState.lastStep = step;
-      sfxRatchet();
-    }
-    if (p >= 1) releaseLever(true);
-  });
-
-  leverEl.addEventListener("pointerup", () => {
-    if (dragState) releaseLever(dragState.pulled >= 0.8);
-  });
-  leverEl.addEventListener("pointercancel", () => releaseLever(false));
-
-  // Клавиатура: плавный автопротяг рычага
-  function leverKeyboardAct() {
-    if (isStopping || spinPhase === "stopped" || spinPhase === "holding" || dragState) return;
-    let p = 0;
-    const iv = setInterval(() => {
-      p = Math.min(1, p + 0.18);
-      setLeverAngle(p);
-      sfxRatchet();
-      if (p >= 1) {
-        clearInterval(iv);
-        dragState = { y0: 0, pulled: 1, lastStep: LEVER_STEPS };
-        releaseLever(true);
-      }
-    }, 45);
-  }
-  leverEl.addEventListener("keydown", e => {
+  pushBtn.addEventListener("keydown", e => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      leverKeyboardAct();
+      pressPushButton();
     }
   });
 
@@ -1808,21 +1893,6 @@
     src.start(t, Math.random() * 0.3); src.stop(t + 0.04);
   }
 
-  function sfxRatchet() {
-    if (!audioCtx || !isSoundOn) return;
-    const t = audioCtx.currentTime;
-    [[1150, 0.05], [1750, 0.03]].forEach(([fr, v]) => {
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.type = "square";
-      o.frequency.value = fr * (0.96 + Math.random() * 0.08);
-      g.gain.setValueAtTime(v, t);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
-      o.connect(g); g.connect(sfxBus);
-      o.start(t); o.stop(t + 0.04);
-    });
-  }
-
   function sfxClunk(big = false) {
     if (!audioCtx || !isSoundOn) return;
     const t = audioCtx.currentTime;
@@ -1848,20 +1918,6 @@
     ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
     src.connect(f); f.connect(ng); ng.connect(sfxBus);
     src.start(t, Math.random() * 0.3); src.stop(t + 0.1);
-  }
-
-  function sfxSpring() {
-    if (!audioCtx || !isSoundOn) return;
-    const t = audioCtx.currentTime;
-    const o = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    o.type = "triangle";
-    o.frequency.setValueAtTime(520, t);
-    o.frequency.exponentialRampToValueAtTime(140, t + 0.16);
-    g.gain.setValueAtTime(0.12, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
-    o.connect(g); g.connect(sfxBus);
-    o.start(t); o.stop(t + 0.2);
   }
 
   // серебристое сияние при раскрытии джекпота — свой колокольный каскад на шину SFX
