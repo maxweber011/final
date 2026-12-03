@@ -557,17 +557,22 @@
   /* круглая красная кнопка: останавливает барабан */
   .push-button {
     flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 76px;
     height: 76px;
+    padding: 0;
+    line-height: 1;
     border-radius: 50%;
     border: 4px solid #9aa3cc;
     background: radial-gradient(circle at 32% 28%, #ff8fa3 0%, #ff2a55 45%, #b30023 100%);
     color: #fff;
     font-family: inherit;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 800;
-    letter-spacing: 2px;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+    letter-spacing: 1.5px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
     cursor: pointer;
     outline: none;
     user-select: none;
@@ -617,6 +622,11 @@
   .slot-machine.spinning .lamp {
     animation-duration: 0.26s;
     box-shadow: 0 0 14px #ffd166, 0 0 4px #fff;
+  }
+
+  /* рывок после нажатия кнопки: гирлянда стробит чаще */
+  .slot-machine.surge .lamp {
+    animation-duration: 0.12s;
   }
 
   /* вспышка корпуса при лязге остановки */
@@ -1402,7 +1412,7 @@
   }
 
   // ===== Новогодний тост перед переходом между окнами =====
-  const TOAST_MS = 2900;       // сколько висит тост
+  const TOAST_MS = 5000;       // сколько висит тост — чтобы успеть прочитать
   const TOASTS = [
     { text: "Поднимем бокалы — Дед Мороз уже достаёт свой фонд подарков!", sub: "Счастливого 2027-го" },
     { text: "За чудеса: пусть даже прищепки станут золотыми!", sub: "Бокал вверх — и к котлу" },
@@ -1424,13 +1434,14 @@
     overlay.setAttribute("aria-hidden", "false");
     sfxClink();
     setTimeout(() => {
+      // меняем экран, пока оверлей ещё непрозрачен, — старое окно не мигнёт
+      if (nextScreen === 4) startSlotScreen(); else goToScreen(nextScreen);
       overlay.classList.remove("show");
       overlay.classList.add("hide");
       setTimeout(() => {
         overlay.classList.remove("hide");
         overlay.setAttribute("aria-hidden", "true");
         toastBusy = false;
-        if (nextScreen === 4) startSlotScreen(); else goToScreen(nextScreen);
       }, 420);
     }, TOAST_MS);
   }
@@ -1453,6 +1464,7 @@
   let isStopping = false;      // кнопка нажата — идёт выбег
   let spinPhase = "idle";      // idle | up | holding | stopped
   let holdTimerId = null;      // отложенное торможение после томления
+  let speedBoost = 1;          // рывок барабана сразу после нажатия кнопки
   let totalItemsCount = 0;
   let lastTickRow = 0;
 
@@ -1485,9 +1497,10 @@
     // Сброс следов прошлого прогона: инлайн-переход от stopSlot,
     // карточка победителя, классы состояния и кнопка
     clearTimeout(holdTimerId);
+    speedBoost = 1;
     track.style.transition = "none";
     track.style.transform = "translateY(0px)";
-    machine.classList.remove("stopped-flash");
+    machine.classList.remove("stopped-flash", "surge");
     machine.classList.add("spinning");
     document.getElementById("winnerCard").style.display = "none";
     const cd = document.getElementById("countdown");
@@ -1507,9 +1520,10 @@
       } else {
         const dt = Math.min(ts - lastTs, 48); // кап на случай троттлинга вкладки
         const elapsed = ts - startedAt;
+        const speedMax = SPIN_MAX * speedBoost;
         const speed = elapsed < SPIN_UP_MS
-          ? SPIN_MAX * Math.pow(elapsed / SPIN_UP_MS, 1.5)
-          : SPIN_MAX;
+          ? speedMax * Math.pow(elapsed / SPIN_UP_MS, 1.5)
+          : speedMax;
         currentY -= speed * dt / 1000;
       }
       lastTs = ts;
@@ -1541,11 +1555,12 @@
   function brakeAndReveal() {
     isStopping = true;
     spinPhase = "stopped";
+    speedBoost = 1;
     cancelAnimationFrame(animFrameId);
 
     const track = document.getElementById("slotTrack");
     const machine = document.querySelector(".slot-machine");
-    machine.classList.remove("spinning");
+    machine.classList.remove("spinning", "surge");
 
     // Стоп всегда на джекпот-строке (три клевера): выбегаем минимум
     // 9 строк вперёд и докручиваем до ближайшей позиции маркера,
@@ -1620,6 +1635,9 @@
     if (isStopping || spinPhase === "stopped" || spinPhase === "holding") return;
     pushBtn.classList.add("pressed", "used");
     setTimeout(() => pushBtn.classList.remove("pressed"), 180);
+    // мгновенный отклик: барабан рвёт с места, гирлянда стробит
+    speedBoost = 2.1;
+    document.querySelector(".slot-machine").classList.add("surge");
     sfxClunk(true);
     stopSlot();
   }
