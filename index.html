@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Новогодний тираж #2027</title>
+<style>
+  :root {
+    --bg: #0b132b;
+    --card: #1c2541;
+    --accent: #f5b700;
+    --red: #ff2a55;
+    --green: #2ec4b6;
+    --text: #f8f9fa;
+    --muted: #a8b2d1;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top, #1b2845 0%, #090d16 100%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px 16px;
+    overflow-x: hidden;
+  }
+
+  .app {
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  .screen {
+    display: none;
+    animation: fadeIn 0.45s ease forwards;
+  }
+
+  .screen.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  h1 {
+    font-size: 26px;
+    margin-bottom: 8px;
+    color: #fff;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+
+  /* ================= ЭКРАН 1: БИЛЕТЫ ================= */
+  .tickets-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .ticket-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: var(--card);
+    padding: 13px 14px;
+    border-radius: 14px;
+    border: 1px solid #2b3a67;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  }
+
+  /* имя живёт в колонке фиксированной ширины: длинное переносится
+     на 2 строки, а билеты встают ровно друг под другом */
+  .participant-name {
+    flex: 0 1 190px;
+    min-width: 0;
+    font-weight: 700;
+    font-size: 17px;
+    line-height: 1.25;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .ticket-badge {
+    flex: none;
+    margin-left: auto;
+    min-width: 112px;
+    text-align: center;
+    font-family: "SF Mono", "Fira Code", monospace;
+    font-size: 15px;
+    font-weight: 800;
+    color: #0b132b;
+    background: linear-gradient(135deg, #ffd166, #f5b700);
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1.5px dashed #7a5900;
+    position: relative;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(245, 183, 0, 0.3);
+  }
+
+  .ticket-badge::before, .ticket-badge::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    background: var(--card);
+    border-radius: 50%;
+    transform: translateY(-50%);
+  }
+  .ticket-badge::before { left: -5px; }
+  .ticket-badge::after { right: -5px; }
+
+  /* ================= КНОПКИ ================= */
+  .btn {
+    width: 100%;
+    padding: 16px 20px;
+    font-size: 17px;
+    font-weight: 700;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s;
+    color: #0b132b;
+    background: linear-gradient(135deg, #f5b700, #e09f00);
+    box-shadow: 0 6px 20px rgba(245, 183, 0, 0.35);
+  }
+
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-magic {
+    background: linear-gradient(135deg, #9b5de5, #f15bb5);
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(155, 93, 229, 0.4);
+  }
+
+  .btn-stop {
+    background: linear-gradient(135deg, #ff2a55, #d90429);
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(255, 42, 85, 0.4);
+  }
+
+  /* ================= ЭКРАН 2: ЛОЖНЫЕ ПРИЗЫ ================= */
+  .fake-list {
+    background: var(--card);
+    border: 1px solid #2b3a67;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 24px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .fake-item {
+    background: rgba(11, 19, 43, 0.65);
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-size: 15px;
+    border-left: 3px solid var(--muted);
+  }
+
+  /* ================= ЭКРАН 3: ГОРШОК С ЗЕЛЬЕМ И ВОЛШЕБНАЯ ПАЛОЧКА ================= */
+  .cauldron-stage {
+    height: 370px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    position: relative;
+    margin-bottom: 24px;
+  }
+
+  /* палочка не просто парит — кружит над зевом котла по эллипсу */
+  .magic-wand {
+    position: relative;
+    width: 150px;
+    height: 64px;
+    margin-bottom: -52px;
+    z-index: 7;
+    pointer-events: none;
+    animation: wandOrbit 8s linear infinite;
+  }
+
+  @keyframes wandOrbit {
+    0%   { transform: translate(-58px, 4px) scale(0.94); }
+    25%  { transform: translate(0, -10px) scale(1.05); }
+    50%  { transform: translate(58px, 4px) scale(0.94); }
+    75%  { transform: translate(0, 14px) scale(1.01); }
+    100% { transform: translate(-58px, 4px) scale(0.94); }
+  }
+
+  .wand-stick {
+    position: absolute;
+    left: 8px;
+    top: 28px;
+    width: 106px;
+    height: 9px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #e7b878 0%, #a8703d 55%, #6d4522 100%);
+    transform: rotate(24deg);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.35);
+  }
+
+  .wand-tip {
+    position: absolute;
+    right: 24px;
+    top: 36px;
+    width: 20px;
+    height: 20px;
+    background: radial-gradient(circle at 35% 35%, #fff7d6, #ffd166 60%, #f5a300);
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    filter: drop-shadow(0 0 8px rgba(255, 209, 102, 0.9));
+    animation: tipTwinkle 1.4s infinite ease-in-out;
+  }
+
+  @keyframes tipTwinkle {
+    0%, 100% { transform: scale(0.85) rotate(0deg); }
+    50% { transform: scale(1.25) rotate(18deg); }
+  }
+
+  .wand-spark {
+    position: absolute;
+    border-radius: 50%;
+    background: #b9f7ec;
+    box-shadow: 0 0 6px #80ffdb;
+    opacity: 0;
+    animation: sparkFall 1.9s infinite ease-in;
+  }
+
+  .wand-spark.s1 { right: 40px; top: 46px; width: 5px; height: 5px; animation-delay: 0s; }
+  .wand-spark.s2 { right: 28px; top: 44px; width: 4px; height: 4px; animation-delay: 0.7s; background: #d9c2ff; box-shadow: 0 0 6px #9b5de5; }
+  .wand-spark.s3 { right: 50px; top: 48px; width: 3px; height: 3px; animation-delay: 1.3s; }
+
+  @keyframes sparkFall {
+    0% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+    25% { opacity: 0.95; }
+    100% { transform: translate(-10px, 48px) scale(1); opacity: 0; }
+  }
+
+  .steam-container {
+    position: relative;
+    width: 140px;
+    height: 88px;
+    z-index: 5;
+  }
+
+  .bubble {
+    position: absolute;
+    bottom: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #80ffdb, #00f5d4);
+    opacity: 0;
+    animation: rise 2.4s infinite ease-in;
+  }
+
+  .bubble:nth-child(1) { width: 16px; height: 16px; left: 25px; animation-delay: 0s; }
+  .bubble:nth-child(2) { width: 22px; height: 22px; left: 60px; animation-delay: 0.6s; }
+  .bubble:nth-child(3) { width: 14px; height: 14px; left: 95px; animation-delay: 1.2s; }
+  .bubble:nth-child(4) { width: 18px; height: 18px; left: 45px; animation-delay: 1.7s; filter: blur(1px); background: radial-gradient(circle at 30% 30%, #d9c2ff, #9b5de5); }
+  .bubble:nth-child(5) { width: 12px; height: 12px; left: 80px; animation-delay: 0.9s; filter: blur(1px); }
+  .bubble:nth-child(6) { width: 10px; height: 10px; left: 35px; animation-delay: 2.1s; filter: blur(1.5px); background: radial-gradient(circle at 30% 30%, #d9c2ff, #9b5de5); }
+  .bubble:nth-child(7) { width: 9px; height: 9px; left: 105px; animation-delay: 1.5s; filter: blur(1.5px); }
+
+  /* золотые и фиолетовые искры над зевом */
+  .wisp-spark {
+    position: absolute;
+    bottom: 8px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #ffe66d;
+    box-shadow: 0 0 8px #ffd166;
+    opacity: 0;
+    animation: sparkUp 2.1s infinite ease-out;
+  }
+
+  .wisp-spark.w1 { left: 30px; animation-delay: 0.2s; }
+  .wisp-spark.w2 { left: 66px; width: 3px; height: 3px; background: #e0c3ff; box-shadow: 0 0 8px #9b5de5; animation-delay: 1s; }
+  .wisp-spark.w3 { left: 108px; animation-delay: 1.6s; }
+
+  @keyframes sparkUp {
+    0% { transform: translateY(0) scale(0.5); opacity: 0; }
+    20% { opacity: 1; }
+    100% { transform: translateY(-92px) scale(1.1); opacity: 0; }
+  }
+
+  @keyframes rise {
+    0% { transform: translateY(10px) scale(0.5); opacity: 0; }
+    30% { opacity: 0.9; }
+    80% { opacity: 0.6; }
+    100% { transform: translateY(-85px) scale(1.3); opacity: 0; }
+  }
+
+  .cauldron {
+    position: relative;
+    animation: wobble 3s infinite ease-in-out;
+    cursor: pointer;
+    border-radius: 44px;
+  }
+
+  .cauldron:hover .cauldron-svg {
+    filter: drop-shadow(0 0 24px rgba(0, 245, 212, 0.35));
+  }
+
+  .cauldron:active .cauldron-svg {
+    transform: scale(0.96);
+  }
+
+  .cauldron:focus-visible {
+    outline: 2px solid #00f5d4;
+    outline-offset: 6px;
+  }
+
+  /* подпись под котлом — просто надпись, кликать нужно сам котёл */
+  .magic-hint {
+    display: inline-block;
+    font-family: inherit;
+    padding: 11px 20px;
+    border: 1px solid rgba(0, 245, 212, 0.45);
+    border-radius: 999px;
+    background: rgba(0, 245, 212, 0.08);
+    color: #b8fff1;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: default;
+    user-select: none;
+    animation: hintPulse 1.8s ease-in-out infinite;
+  }
+
+  @keyframes hintPulse {
+    0%, 100% { opacity: 0.72; }
+    50% { opacity: 1; }
+  }
+
+  /* мягкое цветное гало позади котла */
+  .cauldron-halo {
+    position: absolute;
+    top: -46px;
+    left: 50%;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 245, 212, 0.22) 0%, rgba(155, 93, 229, 0.14) 45%, transparent 70%);
+    filter: blur(10px);
+    z-index: 0;
+    pointer-events: none;
+    animation: haloPulse 3s infinite ease-in-out;
+  }
+
+  @keyframes haloPulse {
+    0%, 100% { opacity: 0.55; transform: translateX(-50%) scale(0.94); }
+    50% { opacity: 1; transform: translateX(-50%) scale(1.05); }
+  }
+
+  /* котёл — инлайн-SVG с органическими фильтрами (пламя, зелье, блики) */
+  .cauldron-svg {
+    display: block;
+    width: 260px;
+    height: auto;
+    margin: 0 auto;
+    overflow: visible;
+  }
+
+  @keyframes wobble {
+    0%, 100% { transform: rotate(-1.5deg); }
+    50% { transform: rotate(1.5deg); }
+  }
+
+  /* ================= ЭКРАН 4: АВТОМАТ «ОДНОРУКИЙ БАНДИТ» ================= */
+  .slot-wrapper {
+    display: flex;
+    justify-content: center;
+    margin: 20px 0 24px;
+    position: relative; /* якорь для билета-победителя поверх автомата */
+  }
+
+  /* билет-победитель накладывается на автомат (с лёгким запасом по краям),
+     пока скрыт — не перехватывает клики по рычагу */
+  .ticket-tilt {
+    position: absolute;
+    inset: -14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 15;
+    pointer-events: none;
+  }
+
+  .ticket-tilt .winner-card {
+    width: 100%;
+    max-width: 452px;
+    pointer-events: auto;
+  }
+
+  .slot-machine {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    position: relative;
+    background: linear-gradient(168deg, #3d4c85 0%, #26325c 42%, #182138 78%, #10182e 100%);
+    border: 2px solid #46589b;
+    border-radius: 22px;
+    padding: 14px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.09), inset 0 -6px 14px rgba(0, 0, 0, 0.4);
+  }
+
+  /* неоновая золотая полоса по верху корпуса */
+  .slot-machine::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 26px;
+    right: 26px;
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, transparent, #f5b700 28%, #ffe9a3 50%, #f5b700 72%, transparent);
+    box-shadow: 0 0 12px rgba(255, 209, 102, 0.65);
+    pointer-events: none;
+  }
+
+  /* светящаяся вывеска как у настоящих автоматов */
+  .machine-marquee {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #ffd166;
+    text-shadow: 0 0 10px rgba(255, 209, 102, 0.85), 0 0 26px rgba(255, 159, 28, 0.45);
+    background: linear-gradient(180deg, rgba(255, 209, 102, 0.14), rgba(255, 209, 102, 0.03));
+    border: 1px solid rgba(255, 209, 102, 0.4);
+    border-radius: 12px;
+    padding: 8px 18px 7px;
+    margin-bottom: 10px;
+    box-shadow: inset 0 0 14px rgba(255, 209, 102, 0.14), 0 0 16px rgba(255, 209, 102, 0.15);
+    animation: marqueeGlow 2.6s ease-in-out infinite;
+  }
+
+  @keyframes marqueeGlow {
+    0%, 100% { text-shadow: 0 0 8px rgba(255, 209, 102, 0.7), 0 0 20px rgba(255, 159, 28, 0.35); }
+    50% { text-shadow: 0 0 14px rgba(255, 209, 102, 1), 0 0 34px rgba(255, 159, 28, 0.6); }
+  }
+
+  .machine-lamps {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .lamp {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ffd166;
+    box-shadow: 0 0 10px #ffd166;
+    animation: lampBlink 1.1s infinite alternate ease-in-out;
+  }
+
+  .lamp:nth-child(2) { animation-delay: 0.15s; }
+  .lamp:nth-child(3) { animation-delay: 0.3s; }
+  .lamp:nth-child(4) { animation-delay: 0.45s; }
+  .lamp:nth-child(5) { animation-delay: 0.6s; }
+  .lamp:nth-child(6) { animation-delay: 0.75s; }
+  .lamp:nth-child(7) { animation-delay: 0.9s; }
+
+  /* чётные лампы — красные, как в новогодней гирлянде */
+  .lamp:nth-child(even) {
+    background: #ff5d78;
+    animation-name: lampBlinkRed;
+  }
+
+  @keyframes lampBlink {
+    from { opacity: 0.35; box-shadow: 0 0 2px #ffd166; }
+    to { opacity: 1; box-shadow: 0 0 12px #ffd166; }
+  }
+
+  @keyframes lampBlinkRed {
+    from { opacity: 0.35; box-shadow: 0 0 2px #ff5d78; }
+    to { opacity: 1; box-shadow: 0 0 12px #ff5d78; }
+  }
+
+  .machine-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .arrow-indicator {
+    font-size: 38px;
+    color: #ff4d6f;
+    text-shadow: 0 0 16px rgba(255, 42, 85, 0.95), 0 0 34px rgba(255, 42, 85, 0.5);
+    animation: blinkArrow 0.55s infinite alternate;
+    user-select: none;
+  }
+
+  @keyframes blinkArrow {
+    from { opacity: 1; transform: translateX(0); }
+    to { opacity: 0.25; transform: translateX(5px); }
+  }
+
+  .slot-window {
+    flex: 1;
+    height: 180px; /* 3 строки по 60px */
+    background: #0d1321;
+    border: 2px solid #2b3a67;
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: inset 0 14px 20px rgba(0,0,0,0.75), inset 0 -14px 20px rgba(0,0,0,0.75);
+  }
+
+  /* Подсветка центральной (выигрышной) строки */
+  .slot-highlight {
+    position: absolute;
+    top: 60px;
+    left: 0;
+    right: 0;
+    height: 60px;
+    border-top: 2px solid #ff4d6f;
+    border-bottom: 2px solid #ff4d6f;
+    background: linear-gradient(180deg, rgba(255, 42, 85, 0.02), rgba(255, 42, 85, 0.12) 45%, rgba(255, 42, 85, 0.02));
+    box-shadow: 0 0 22px rgba(255, 42, 85, 0.28), inset 0 0 18px rgba(255, 42, 85, 0.18);
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .slot-glass {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    border-radius: 14px;
+    background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.09) 46%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.07) 54%, transparent 58%);
+  }
+
+  .lever {
+    position: relative;
+    width: 30px;
+    height: 168px;
+    flex: none;
+    cursor: pointer;
+    outline: none;
+    touch-action: none; /* протягивание пальцем — без прокрутки страницы */
+  }
+
+  .lever-arm {
+    position: absolute;
+    bottom: 34px;
+    left: 50%;
+    width: 9px;
+    height: 98px;
+    margin-left: -4.5px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #aeb6d4 0%, #5c6490 70%, #3a4166 100%);
+    transform-origin: 50% 100%;
+    transform: rotate(6deg);
+    transition: transform 0.1s ease-out;
+  }
+
+  /* возврат руки рычага пружиной после отпускания */
+  .lever.snap-back .lever-arm {
+    transition: transform 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+  }
+
+  .lever-ball {
+    position: absolute;
+    top: -17px;
+    left: 50%;
+    width: 26px;
+    height: 26px;
+    margin-left: -13px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #ff9db1 0%, #ff2a55 55%, #99001f 100%);
+    box-shadow: 0 0 16px rgba(255, 42, 85, 0.75), inset 0 -3px 6px rgba(0, 0, 0, 0.35);
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  }
+
+  .lever:hover .lever-ball,
+  .lever:focus-visible .lever-ball {
+    transform: scale(1.14);
+    box-shadow: 0 0 22px rgba(255, 42, 85, 0.95), inset 0 -3px 6px rgba(0, 0, 0, 0.35);
+  }
+
+  .lever:focus-visible .lever-ball {
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.45), 0 0 22px rgba(255, 42, 85, 0.95);
+  }
+
+  .lever-base {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 30px;
+    height: 40px;
+    margin-left: -15px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #4a5480 0%, #232a47 100%);
+    border: 1px solid #5a659b;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+  }
+
+  .lever.pulled {
+    pointer-events: none;
+    opacity: 0.8;
+  }
+
+  .slot-track {
+    will-change: transform;
+  }
+
+  /* лампы ускоряются в «бег» на время прокрутки */
+  .slot-machine.spinning .lamp {
+    animation-duration: 0.26s;
+    box-shadow: 0 0 14px #ffd166, 0 0 4px #fff;
+  }
+
+  /* вспышка корпуса при лязге остановки */
+  .slot-machine.stopped-flash .slot-window {
+    box-shadow: inset 0 14px 20px rgba(0, 0, 0, 0.75), inset 0 -14px 20px rgba(0, 0, 0, 0.75),
+                0 0 26px rgba(255, 209, 102, 0.5);
+  }
+
+  /* обратный отсчёт 3-2-1 поверх окна барабана */
+  .countdown {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 66px;
+    font-weight: 800;
+    color: #ffd166;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95), 0 0 26px rgba(255, 209, 102, 0.9), 0 0 60px rgba(255, 159, 28, 0.5);
+    background: radial-gradient(circle, rgba(6, 10, 26, 0.8) 16%, rgba(6, 10, 26, 0.3) 46%, transparent 72%);
+    border-radius: 14px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .countdown.show { animation: countPop 0.68s ease-out forwards; }
+
+  @keyframes countPop {
+    0% { opacity: 0; transform: scale(1.8); }
+    18% { opacity: 1; transform: scale(1); }
+    78% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0.88); }
+  }
+
+  .slot-item {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(13px, 4vw, 18px);
+    font-weight: 700;
+    padding: 0 12px;
+    color: #eef2fb;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(0, 0, 0, 0.16));
+  }
+
+  /* джекпот-строка: три клевера — единственная позиция,
+     на которой барабан останавливается под стрелкой */
+  .slot-item.jackpot {
+    color: #8df0ac;
+    letter-spacing: 4px;
+    text-shadow: 0 0 12px rgba(74, 222, 128, 0.65), 0 1px 2px rgba(0, 0, 0, 0.8);
+  }
+
+  /* Золотой билет победителя после остановки */
+  .winner-card {
+    position: relative;
+    display: none;
+    background:
+      repeating-linear-gradient(0deg, rgba(122, 89, 0, 0.04) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgba(122, 89, 0, 0.03) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 7px),
+      radial-gradient(circle at 30% 18%, #fff2c9 0%, #ffd166 36%, #f0a500 64%, #c47a00 100%);
+    border: 2px solid #ffe9a3;
+    border-radius: 20px;
+    padding: 24px 18px 22px;
+    color: #2a1a00;
+    box-shadow:
+      0 18px 55px rgba(245, 183, 0, 0.5),
+      0 4px 14px rgba(0, 0, 0, 0.35),
+      inset 0 0 0 2px rgba(122, 89, 0, 0.35),
+      inset 0 0 34px rgba(255, 244, 200, 0.6);
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards,
+               ticketFloat 3.2s 0.7s ease-in-out infinite alternate;
+  }
+
+  @keyframes ticketFloat {
+    from { transform: translateY(0); }
+    to { transform: translateY(-5px); }
+  }
+
+  /* внутренняя пунктирная рамка билета */
+  .ticket-frame {
+    position: absolute;
+    inset: 8px;
+    border: 1.5px dashed rgba(96, 64, 0, 0.45);
+    border-radius: 13px;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* бегущий глянцевый блик */
+  .ticket-sheen {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .ticket-sheen::before {
+    content: "";
+    position: absolute;
+    top: -60%;
+    left: -70%;
+    width: 55%;
+    height: 220%;
+    transform: rotate(10deg);
+    background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.36) 45%, rgba(255, 255, 255, 0.12) 55%, transparent 100%);
+    animation: sheenSweep 2.8s ease-in-out infinite;
+  }
+
+  @keyframes sheenSweep {
+    0% { left: -70%; }
+    55%, 100% { left: 135%; }
+  }
+
+  .gold-spark {
+    position: absolute;
+    color: #fffbe8;
+    text-shadow: 0 0 8px #ffd166, 0 0 18px rgba(255, 209, 102, 0.85);
+    font-size: 13px;
+    z-index: 4;
+    pointer-events: none;
+    animation: sparkleTw 1.8s infinite ease-in-out;
+  }
+
+  .gold-spark.g1 { top: 10px; left: 16px; }
+  .gold-spark.g2 { top: 26px; right: 20px; font-size: 10px; animation-delay: 0.5s; }
+  .gold-spark.g3 { bottom: 16px; left: 24px; font-size: 11px; animation-delay: 1s; }
+  .gold-spark.g4 { bottom: 32px; right: 14px; font-size: 15px; animation-delay: 1.4s; }
+
+  @keyframes sparkleTw {
+    0%, 100% { opacity: 0.12; transform: scale(0.55) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1.18) rotate(42deg); }
+  }
+
+  /* голографическая фольга: радужные переливы поверх золота */
+  .ticket-holo {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 1;
+    background:
+      conic-gradient(from 210deg at 28% 22%,
+        rgba(255, 0, 132, 0.14), rgba(255, 214, 0, 0.08) 12%,
+        rgba(0, 255, 209, 0.12) 24%, rgba(155, 93, 229, 0.14) 37%,
+        rgba(56, 182, 255, 0.10) 50%, rgba(255, 0, 132, 0.14) 63%, transparent 74%),
+      linear-gradient(125deg, transparent 32%, rgba(190, 255, 240, 0.18) 46%, rgba(255, 232, 180, 0.16) 54%, transparent 68%);
+    mix-blend-mode: overlay;
+    filter: saturate(1.35);
+    animation: holoShift 8s ease-in-out infinite alternate;
+  }
+
+  @keyframes holoShift {
+    from { transform: translateX(-3%) skewX(-2deg); filter: hue-rotate(0deg) saturate(1.35); }
+    to   { transform: translateX(3%) skewX(2deg);  filter: hue-rotate(26deg) saturate(1.6); }
+  }
+
+  /* круглая печать «одобрено» под наклоном */
+  .ticket-stamp {
+    position: absolute;
+    top: 12px;
+    right: 10px;
+    width: 84px;
+    height: 84px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    line-height: 1.5;
+    color: #8c2f16;
+    border: 2.5px solid rgba(140, 47, 22, 0.75);
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px rgba(140, 47, 22, 0.3), inset 0 0 10px rgba(140, 47, 22, 0.15);
+    transform: rotate(12deg);
+    opacity: 0.85;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  /* штрихкод как на настоящем билете */
+  .ticket-barcode {
+    height: 26px;
+    width: 62%;
+    margin: 14px auto 0;
+    border-radius: 2px;
+    opacity: 0.85;
+    background: repeating-linear-gradient(90deg,
+      #2a1a00 0 2px, transparent 2px 4px,
+      #2a1a00 4px 7px, transparent 7px 8px,
+      #2a1a00 8px 9px, transparent 9px 13px,
+      #2a1a00 13px 16px, transparent 16px 17px);
+  }
+
+  .winner-meta {
+    margin-top: 6px;
+    font-size: 10.5px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #7a5200;
+  }
+
+  /* перфорация по бокам билета */
+  .winner-card::before,
+  .winner-card::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #10182c;
+    transform: translateY(-50%);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55);
+  }
+  .winner-card::before { left: -9px; }
+  .winner-card::after { right: -9px; }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .winner-label {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #7a5200;
+    margin-bottom: 8px;
+    font-weight: 800;
+  }
+
+  .winner-name {
+    font-size: 26px;
+    font-weight: 800;
+    color: #2a1a00;
+    margin-bottom: 10px;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55), 0 -1px 1px rgba(122, 89, 0, 0.5);
+  }
+
+  .winner-ticket {
+    display: inline-block;
+    font-family: monospace;
+    font-size: 18px;
+    font-weight: 800;
+    background: #0b132b;
+    color: #ffd166;
+    padding: 6px 16px;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(11, 19, 43, 0.35);
+  }
+
+  .winner-prize {
+    margin-top: 12px;
+    font-size: 17px;
+    font-weight: 800;
+    color: #5a3d00;
+  }
+
+  /* кнопка вкл/выкл музыки */
+  #musicToggle {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid #3d4f86;
+    background: rgba(28, 37, 65, 0.85);
+    color: #ffd166;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 20;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    transition: transform 0.15s ease-in-out, box-shadow 0.2s;
+  }
+
+  #musicToggle:active { transform: scale(0.92); }
+
+  canvas#confetti {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  @media (max-width: 370px) {
+    .slot-machine { padding: 10px; }
+    .machine-row { gap: 6px; }
+    .arrow-indicator { font-size: 26px; }
+    .lever { width: 24px; height: 140px; }
+    .lever-arm { height: 78px; bottom: 28px; }
+    .lever-ball { width: 22px; height: 22px; margin-left: -11px; top: -14px; }
+    .lever-base { width: 24px; height: 34px; margin-left: -12px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confetti"></canvas>
+<button id="musicToggle" title="Музыка вкл/выкл" aria-label="Включить или выключить музыку">🔊</button>
+
+<div class="app">
+
+  <!-- ЭКРАН 1: УЧАСТНИКИ И БИЛЕТЫ -->
+  <section class="screen active" id="screen1">
+    <h1>Новогодний тираж 2027</h1>
+    <p class="subtitle">Все билеты первого тура в сборе</p>
+    <div class="tickets-list" id="ticketsList"></div>
+    <button class="btn" onclick="goToScreen(2)">Узнать, какой приз</button>
+  </section>
+
+  <!-- ЭКРАН 2: ЛОЖНЫЕ ПРИЗЫ -->
+  <section class="screen" id="screen2">
+    <p class="subtitle" style="font-size: 16px;">Дед Мороз подготовил эксклюзивный фонд</p>
+    <div class="fake-list">
+      <div class="fake-item">🐝 Нарисованный улей</div>
+      <div class="fake-item">📎 Набор прищепок</div>
+      <div class="fake-item">📸 Фотка Трепача</div>
+      <div class="fake-item">🪶 Костюм грача</div>
+      <div class="fake-item">📰 Записки соседки на газете</div>
+      <div class="fake-item">🐕 Видео с собакой на море</div>
+      <div class="fake-item">🌵 Кактус, переживший три переезда</div>
+      <div class="fake-item">⏰ Будильник из 1985 года (звенит как в последний раз)</div>
+      <div class="fake-item">🎩 Шляпа-невидимка (кто нашёл — тот молодец)</div>
+      <div class="fake-item">🐌 Улитка-курьер (доставка к 2037 году)</div>
+      <div class="fake-item">📻 Радиола «Огонёк» — поёт даже без розетки</div>
+    </div>
+    <button class="btn btn-magic" onclick="goToScreen(3)">✨ Применить волшебство</button>
+  </section>
+
+  <!-- ЭКРАН 3: ГОРШОК С ЗЕЛЬЕМ -->
+  <section class="screen" id="screen3">
+    <h1>Варим новогоднее чудо...</h1>
+    <p class="subtitle">Трансформируем прищепки во что-то стоящее</p>
+    <div class="cauldron-stage">
+      <div class="magic-wand">
+        <span class="wand-spark s1"></span>
+        <span class="wand-spark s2"></span>
+        <span class="wand-spark s3"></span>
+        <div class="wand-stick"></div>
+        <div class="wand-tip"></div>
+      </div>
+      <div class="steam-container">
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <span class="wisp-spark w1"></span>
+        <span class="wisp-spark w2"></span>
+        <span class="wisp-spark w3"></span>
+      </div>
+      <div class="cauldron" id="cauldron" role="button" tabindex="0" aria-label="Нажми на котёл, чтобы заварить главный приз" title="Нажми на котёл!" onclick="startSlotScreen()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();startSlotScreen();}">
+        <div class="cauldron-halo"></div>
+        <svg class="cauldron-svg" viewBox="0 0 260 232" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Котёл с кипящим зельем над живым огнём">
+          <defs>
+            <radialGradient id="cvBody" cx="32%" cy="22%" r="88%">
+              <stop offset="0%" stop-color="#5a608a"/>
+              <stop offset="38%" stop-color="#2e3252"/>
+              <stop offset="72%" stop-color="#12142a"/>
+              <stop offset="100%" stop-color="#090a16"/>
+            </radialGradient>
+            <linearGradient id="cvRim" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#7b81ab"/>
+              <stop offset="45%" stop-color="#3a3f61"/>
+              <stop offset="100%" stop-color="#14172a"/>
+            </linearGradient>
+            <linearGradient id="cvLeg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#333752"/>
+              <stop offset="100%" stop-color="#0b0c16"/>
+            </linearGradient>
+            <radialGradient id="cvLiquid" cx="50%" cy="62%" r="75%">
+              <stop offset="0%" stop-color="#eafff9"/>
+              <stop offset="30%" stop-color="#7dfce4"/>
+              <stop offset="56%" stop-color="#00c9a7"/>
+              <stop offset="82%" stop-color="#43207a"/>
+              <stop offset="100%" stop-color="#251149"/>
+            </radialGradient>
+            <linearGradient id="cvFire" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="#ff2a00"/>
+              <stop offset="55%" stop-color="#ff9f1c"/>
+              <stop offset="100%" stop-color="#ffe66d"/>
+            </linearGradient>
+            <linearGradient id="cvFireCore" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="#ff9d2e"/>
+              <stop offset="100%" stop-color="#fff3c4"/>
+            </linearGradient>
+
+            <filter id="cvFlame1" x="-80%" y="-60%" width="260%" height="220%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.045 0.12" numOctaves="2" seed="4" result="n">
+                <animate attributeName="baseFrequency" dur="0.95s" values="0.045 0.12;0.06 0.15;0.045 0.12" repeatCount="indefinite"/>
+              </feTurbulence>
+              <feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+              <feGaussianBlur stdDeviation="0.5"/>
+            </filter>
+            <filter id="cvFlame2" x="-80%" y="-60%" width="260%" height="220%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.05 0.1" numOctaves="2" seed="8" result="n">
+                <animate attributeName="baseFrequency" dur="1.3s" values="0.05 0.1;0.065 0.13;0.05 0.1" repeatCount="indefinite"/>
+              </feTurbulence>
+              <feDisplacementMap in="SourceGraphic" in2="n" scale="19" xChannelSelector="R" yChannelSelector="G"/>
+              <feGaussianBlur stdDeviation="0.5"/>
+            </filter>
+            <filter id="cvFlame3" x="-80%" y="-60%" width="260%" height="220%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.04 0.13" numOctaves="2" seed="13" result="n">
+                <animate attributeName="baseFrequency" dur="1.1s" values="0.04 0.13;0.055 0.16;0.04 0.13" repeatCount="indefinite"/>
+              </feTurbulence>
+              <feDisplacementMap in="SourceGraphic" in2="n" scale="15" xChannelSelector="R" yChannelSelector="G"/>
+              <feGaussianBlur stdDeviation="0.5"/>
+            </filter>
+            <filter id="cvSwirl" x="-30%" y="-120%" width="160%" height="340%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.012 0.07" numOctaves="2" seed="21" result="n">
+                <animate attributeName="baseFrequency" dur="5s" values="0.012 0.07;0.02 0.09;0.012 0.07" repeatCount="indefinite"/>
+              </feTurbulence>
+              <feDisplacementMap in="SourceGraphic" in2="n" scale="12" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+
+            <filter id="cvBlur3"><feGaussianBlur stdDeviation="3"/></filter>
+            <filter id="cvBlur6" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="6"/></filter>
+
+            <clipPath id="cvBodyClip">
+              <path d="M 46 64 C 43 112 58 158 112 169 Q 130 172.5 148 169 C 202 158 217 112 214 64 A 84 17 0 0 1 46 64 Z"/>
+            </clipPath>
+            <clipPath id="cvLiquidClip">
+              <ellipse cx="130" cy="65" rx="73" ry="12"/>
+            </clipPath>
+          </defs>
+
+          <!-- мерцающий отсвет на земле -->
+          <ellipse cx="130" cy="212" rx="112" ry="16" fill="#ff8c1a" opacity="0.3" filter="url(#cvBlur6)">
+            <animate attributeName="opacity" values="0.22;0.4;0.26;0.38;0.22" dur="1.7s" repeatCount="indefinite"/>
+          </ellipse>
+
+          <!-- пламя: три рваных турбулентностью языка + яркое ядро -->
+          <g>
+            <path d="M 108 210 C 98 192 102 174 108 160 C 114 174 118 192 108 210 Z" fill="url(#cvFire)" filter="url(#cvFlame1)">
+              <animate attributeName="opacity" values="0.85;1;0.8;1;0.85" dur="0.95s" repeatCount="indefinite"/>
+            </path>
+            <path d="M 130 214 C 116 192 122 164 130 144 C 138 164 144 192 130 214 Z" fill="url(#cvFire)" filter="url(#cvFlame2)"/>
+            <path d="M 130 206 C 123 192 127 176 130 166 C 133 176 137 192 130 206 Z" fill="url(#cvFireCore)" opacity="0.9" filter="url(#cvFlame2)"/>
+            <path d="M 152 208 C 143 193 146 178 152 166 C 158 178 161 193 152 208 Z" fill="url(#cvFire)" filter="url(#cvFlame3)">
+              <animate attributeName="opacity" values="1;0.8;0.95;0.8;1" dur="1.1s" repeatCount="indefinite"/>
+            </path>
+            <g fill="#ffd166">
+              <circle cx="118" cy="196" r="2">
+                <animateTransform attributeName="transform" type="translate" values="0 4;-6 -34" dur="1.6s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values="0;1;0" dur="1.6s" repeatCount="indefinite"/>
+              </circle>
+              <circle cx="138" cy="200" r="1.6" fill="#ff9f1c">
+                <animateTransform attributeName="transform" type="translate" values="0 4;7 -44" dur="2.1s" begin="0.5s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values="0;1;0" dur="2.1s" begin="0.5s" repeatCount="indefinite"/>
+              </circle>
+              <circle cx="130" cy="192" r="1.4">
+                <animateTransform attributeName="transform" type="translate" values="0 2;-3 -52" dur="1.9s" begin="1s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values="0;0.9;0" dur="1.9s" begin="1s" repeatCount="indefinite"/>
+              </circle>
+              <circle cx="150" cy="198" r="1.7" fill="#ffb347">
+                <animateTransform attributeName="transform" type="translate" values="0 3;10 -30" dur="1.4s" begin="0.3s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values="0;1;0" dur="1.4s" begin="0.3s" repeatCount="indefinite"/>
+              </circle>
+            </g>
+          </g>
+
+          <!-- ножки -->
+          <path d="M 76 158 L 66 202 Q 65 208 71 208 L 82 208 Q 87 208 86.5 201 L 84 162 Z" fill="url(#cvLeg)"/>
+          <path d="M 184 162 L 181.5 201 Q 181 208 186 208 L 197 208 Q 203 208 202 202 L 192 158 Z" fill="url(#cvLeg)"/>
+
+          <!-- корпус -->
+          <path d="M 46 64 C 43 112 58 158 112 169 Q 130 172.5 148 169 C 202 158 217 112 214 64 A 84 17 0 0 1 46 64 Z" fill="url(#cvBody)"/>
+          <g clip-path="url(#cvBodyClip)">
+            <ellipse cx="130" cy="168" rx="84" ry="26" fill="#ff7b1c" filter="url(#cvBlur6)">
+              <animate attributeName="opacity" values="0.16;0.34;0.2;0.3;0.16" dur="1.1s" repeatCount="indefinite"/>
+            </ellipse>
+            <ellipse cx="130" cy="88" rx="82" ry="24" fill="#00f5d4" opacity="0.16" filter="url(#cvBlur6)">
+              <animate attributeName="opacity" values="0.1;0.2;0.1" dur="3s" repeatCount="indefinite"/>
+            </ellipse>
+            <ellipse cx="86" cy="104" rx="16" ry="36" fill="#ffffff" opacity="0.12" filter="url(#cvBlur3)" transform="rotate(-14 86 104)"/>
+            <ellipse cx="130" cy="188" rx="120" ry="42" fill="#000000" opacity="0.38" filter="url(#cvBlur6)"/>
+          </g>
+
+          <!-- обод -->
+          <ellipse cx="130" cy="64" rx="84" ry="17" fill="url(#cvRim)" stroke="#868db4" stroke-width="1.6"/>
+
+          <!-- зелье: пульсирующее свечение, поверхность, водоворот, пузыри -->
+          <ellipse cx="130" cy="65" rx="74" ry="12.5" fill="#00f5d4" opacity="0.5" filter="url(#cvBlur3)">
+            <animate attributeName="opacity" values="0.3;0.6;0.3" dur="2.6s" repeatCount="indefinite"/>
+          </ellipse>
+          <ellipse cx="130" cy="65" rx="73" ry="12" fill="url(#cvLiquid)"/>
+          <g clip-path="url(#cvLiquidClip)" opacity="0.55">
+            <path d="M 60 62 Q 100 54 130 62 T 200 62 L 200 78 L 60 78 Z" fill="#b9fff1" filter="url(#cvSwirl)"/>
+            <path d="M 70 70 Q 110 60 150 69 T 210 71 L 210 80 L 70 80 Z" fill="#39e6c8" filter="url(#cvSwirl)"/>
+          </g>
+          <g fill="#ecfffa">
+            <circle cx="108" cy="64" r="2">
+              <animateTransform attributeName="transform" type="translate" values="0 3;0 -13" dur="1.7s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values="0;0.95;0" keyTimes="0;0.25;1" dur="1.7s" repeatCount="indefinite"/>
+            </circle>
+            <circle cx="147" cy="66" r="2.6">
+              <animateTransform attributeName="transform" type="translate" values="0 3;0 -15" dur="2.2s" begin="0.6s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values="0;0.9;0" keyTimes="0;0.3;1" dur="2.2s" begin="0.6s" repeatCount="indefinite"/>
+            </circle>
+            <circle cx="128" cy="63" r="1.8">
+              <animateTransform attributeName="transform" type="translate" values="0 2;0 -11" dur="1.9s" begin="1.1s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values="0;0.95;0" keyTimes="0;0.25;1" dur="1.9s" begin="1.1s" repeatCount="indefinite"/>
+            </circle>
+            <circle cx="117" cy="67" r="1.6" fill="#d9c2ff">
+              <animateTransform attributeName="transform" type="translate" values="0 2;0 -12" dur="2.4s" begin="0.3s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values="0;0.85;0" keyTimes="0;0.3;1" dur="2.4s" begin="0.3s" repeatCount="indefinite"/>
+            </circle>
+            <circle cx="161" cy="65" r="1.4">
+              <animateTransform attributeName="transform" type="translate" values="0 2;0 -10" dur="2s" begin="1.5s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values="0;0.9;0" keyTimes="0;0.3;1" dur="2s" begin="1.5s" repeatCount="indefinite"/>
+            </circle>
+          </g>
+
+          <!-- редкая капля по правой стенке -->
+          <g opacity="0">
+            <animate attributeName="opacity" values="0;0;0.95;0.85;0" keyTimes="0;0.55;0.62;0.9;1" dur="4.5s" repeatCount="indefinite"/>
+            <animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 56;0 72" keyTimes="0;0.55;0.88;1" dur="4.5s" repeatCount="indefinite"/>
+            <ellipse cx="205" cy="96" rx="3" ry="5" fill="#80ffdb"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <p class="magic-hint">✋ Приложи руку к волшебству — нажми на котёл</p>
+  </section>
+  <!-- ЭКРАН 4: БАРАБАН И ПОБЕДИТЕЛЬ -->
+  <section class="screen" id="screen4">
+    <h1>Определяем Главный Приз</h1>
+    <p class="subtitle">Дёрни рычаг, чтобы узнать обладателя</p>
+
+    <div class="slot-wrapper">
+      <div class="slot-machine">
+        <div class="machine-marquee">🎰 ДЖЕКПОТ-2027 🎰</div>
+        <div class="machine-lamps">
+          <span class="lamp"></span>
+          <span class="lamp"></span>
+          <span class="lamp"></span>
+          <span class="lamp"></span>
+          <span class="lamp"></span>
+          <span class="lamp"></span>
+          <span class="lamp"></span>
+        </div>
+        <div class="machine-row">
+          <div class="arrow-indicator">➤</div>
+          <div class="slot-window">
+            <div class="slot-highlight"></div>
+            <div class="slot-track" id="slotTrack"></div>
+            <div class="slot-glass"></div>
+            <div class="countdown" id="countdown" aria-hidden="true"></div>
+          </div>
+          <div class="lever" id="lever" role="button" tabindex="0" aria-label="Протяни рычаг вниз до упора, чтобы остановить барабан" title="Потяни рычаг вниз!">
+            <div class="lever-arm">
+              <div class="lever-ball"></div>
+            </div>
+            <div class="lever-base"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- билет-победитель лежит поверх автомата и заслоняет его -->
+      <div class="ticket-tilt">
+        <div class="winner-card" id="winnerCard">
+          <div class="ticket-holo"></div>
+          <div class="ticket-frame"></div>
+          <div class="ticket-sheen"></div>
+          <span class="gold-spark g1">✦</span>
+          <span class="gold-spark g2">✦</span>
+          <span class="gold-spark g3">✦</span>
+          <span class="gold-spark g4">✦</span>
+          <div class="ticket-stamp">Одобрено<br>✦ Дед Мороз ✦</div>
+          <div class="winner-label">🍀 Золотой билет · тираж 2027 🍀</div>
+          <div class="winner-name" id="finalWinnerName"></div>
+          <div class="winner-ticket" id="finalWinnerTicket"></div>
+          <div class="winner-prize" id="finalWinnerPrize"></div>
+          <div class="ticket-barcode"></div>
+          <div class="winner-meta">Первая серия 2027 года · Тираж № 1 · Билет Победителя</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  // =========================================================
+  // НАСТРОЙКИ УЧАСТНИКОВ И ЗАШИТОГО ПОБЕДИТЕЛЯ (МЕНЯТЬ ТУТ)
+  // =========================================================
+  const PARTICIPANTS = [
+    { name: "Анечка-любимая девочка", ticket: "№2027-6104" },
+    { name: "Анастасия",              ticket: "№2027-6184" },
+    { name: "Дарья",                  ticket: "№2027-6985" },
+    { name: "Валерий",                ticket: "№2027-3558" },
+    { name: "Юлия",                   ticket: "№2027-8363" },
+    { name: "Ирина",                  ticket: "№2027-XXXX" } // <-- вписать номер Ирины позже
+  ];
+
+  // Зашитый победитель (выпадет одинаково у всех)
+  const FIXED_WINNER = {
+    name: "Валерий",      // <-- временно Валерий
+    ticket: "№2027-3558"  // <-- билет Валерия
+  };
+
+  // Приз главного тура (попадёт на золотой билет в кавычках)
+  const PRIZE_NAME = "Надувная акула";
+  // =========================================================
+
+  // Барабан: состав призов по списку владельца (порядок как задан).
+  // В конце цикла — джекпот-строка из трёх клеверов: остановка всегда
+  // целится в неё, чтобы под отсчётом не оказалось случайного слова.
+  const SLOT_JACKPOT = "🍀 🍀 🍀";
+  const SLOT_WORDS = [
+    "🚗 автомобиль",
+    "🍬 козинак",
+    "🏠 квартира",
+    "🐭 мышка-норушка",
+    "🎮 приставка",
+    "✈️ самолёт (бумажный)",
+    "🥔 картошка-фри",
+    "🎟️ лотерейный билет",
+    "🔊 колонка",
+    "⚽ билет на футбол",
+    "🧦 синий носок",
+    "🥃 самбука",
+    "🚬 сигареты",
+    "🍽️ ужин в ресторане",
+    "📺 запись голубого огонька 1986",
+    "⛵ яхта",
+    "🚁 вертолёт (без винта)",
+    "🏝️ половина острова",
+    "✈️ частный самолёт",
+    "🚖 лимузин с водителем",
+    SLOT_JACKPOT                        // стоп-позиция барабана
+  ];
+
+  // Отрисовка Экрана 1
+  function renderTickets() {
+    const container = document.getElementById("ticketsList");
+    container.innerHTML = PARTICIPANTS.map(p => `
+      <div class="ticket-row">
+        <span class="participant-name">${p.name}</span>
+        <span class="ticket-badge">${p.ticket}</span>
+      </div>
+    `).join("");
+  }
+
+  // Переключение экранов
+  function goToScreen(num) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById("screen" + num).classList.add("active");
+  }
+
+  // Логика барабана (Экран 4): механика с разгоном, выбегом и отскоком
+  const ITEM_HEIGHT = 60;
+  const SPIN_MAX = 68;         // px/с на полном ходу — медленное чтение слов
+  const SPIN_UP_MS = 1100;     // время разгона до полного хода
+  const HOLD_MS = 3000;        // после рычага барабан ещё крутится на полном ходу
+  let animFrameId = null;
+  let currentY = 0;
+  let isStopping = false;      // рычаг дернули — идёт выбег
+  let spinPhase = "idle";      // idle | up | holding | stopped
+  let holdTimerId = null;      // отложенное торможение после томления
+  let totalItemsCount = 0;
+  let lastTickRow = 0;
+
+  function buildSlotTrack() {
+    const track = document.getElementById("slotTrack");
+    // Повторяем массив 12 раз для плавной бесконечной прокрутки
+    const repeated = [];
+    for (let i = 0; i < 12; i++) {
+      repeated.push(...SLOT_WORDS);
+    }
+    totalItemsCount = repeated.length;
+
+    track.innerHTML = repeated.map(word =>
+      `<div class="slot-item${word === SLOT_JACKPOT ? " jackpot" : ""}">${word}</div>`
+    ).join("");
+  }
+
+  function startSlotScreen() {
+    buildSlotTrack();
+    goToScreen(4);
+
+    const track = document.getElementById("slotTrack");
+    const machine = document.querySelector(".slot-machine");
+    const singleCycleHeight = SLOT_WORDS.length * ITEM_HEIGHT;
+    currentY = 0;
+    isStopping = false;
+    spinPhase = "up";
+    lastTickRow = 0;
+
+    // Сброс следов прошлого прогона: инлайн-переход от stopSlot,
+    // карточка победителя, классы состояния и рычаг
+    clearTimeout(holdTimerId);
+    track.style.transition = "none";
+    track.style.transform = "translateY(0px)";
+    machine.classList.remove("stopped-flash");
+    machine.classList.add("spinning");
+    document.getElementById("winnerCard").style.display = "none";
+    const cd = document.getElementById("countdown");
+    if (cd) { cd.classList.remove("show"); cd.textContent = ""; }
+    const tiltNow = document.querySelector(".ticket-tilt");
+    if (tiltNow) tiltNow.style.transform = "";
+    resetLever();
+
+    // Скорость привязана ко времени, а не к кадрам: разгон → полный ход
+    let lastTs = null;
+    let startedAt = null;
+
+    function spinLoop(ts) {
+      if (isStopping) return;
+      if (lastTs === null) {
+        startedAt = ts;
+      } else {
+        const dt = Math.min(ts - lastTs, 48); // кап на случай троттлинга вкладки
+        const elapsed = ts - startedAt;
+        const speed = elapsed < SPIN_UP_MS
+          ? SPIN_MAX * Math.pow(elapsed / SPIN_UP_MS, 1.5)
+          : SPIN_MAX;
+        currentY -= speed * dt / 1000;
+      }
+      lastTs = ts;
+      // щелчок на каждой строке, проходящей средний ряд
+      const row = Math.floor(Math.abs(currentY) / ITEM_HEIGHT);
+      if (row !== lastTickRow) {
+        lastTickRow = row;
+        sfxTick(0.03 + Math.random() * 0.02);
+      }
+      if (Math.abs(currentY) >= singleCycleHeight * 4) {
+        currentY += singleCycleHeight * 4;
+        lastTickRow -= SLOT_WORDS.length * 4;
+      }
+      track.style.transform = `translateY(${currentY}px)`;
+      animFrameId = requestAnimationFrame(spinLoop);
+    }
+
+    animFrameId = requestAnimationFrame(spinLoop);
+  }
+
+  function stopSlot() {
+    if (isStopping || spinPhase === "stopped" || spinPhase === "holding") return;
+    // Томление: после рычага барабан ещё идёт на полном ходу HOLD_MS,
+    // и только потом тормозит до джекпот-строки
+    spinPhase = "holding";
+    holdTimerId = setTimeout(brakeAndReveal, HOLD_MS);
+  }
+
+  function brakeAndReveal() {
+    isStopping = true;
+    spinPhase = "stopped";
+    cancelAnimationFrame(animFrameId);
+
+    const track = document.getElementById("slotTrack");
+    const machine = document.querySelector(".slot-machine");
+    machine.classList.remove("spinning");
+
+    // Стоп всегда на джекпот-строке (три клевера): выбегаем минимум
+    // 9 строк вперёд и докручиваем до ближайшей позиции маркера,
+    // чтобы под стрелкой при отсчёте не оказалось случайного слова
+    const cycle = SLOT_WORDS.length;
+    const markerStep = SLOT_WORDS.indexOf(SLOT_JACKPOT);
+    const currentIndex = Math.floor(Math.abs(currentY) / ITEM_HEIGHT);
+    let targetGlobalIndex = currentIndex + 9;
+    targetGlobalIndex += (markerStep - (((targetGlobalIndex % cycle) + cycle) % cycle) + cycle) % cycle;
+    const targetY = -((targetGlobalIndex - 1) * ITEM_HEIGHT);
+
+    // Выбег: тяжёлый барабан перелетает цель на 12px...
+    track.style.transition = "transform 1.9s cubic-bezier(0.17, 0.84, 0.3, 1.06)";
+    track.style.transform = `translateY(${targetY + 12}px)`;
+
+    // ...и с лязгом доседляет обратно в замок
+    setTimeout(() => {
+      track.style.transition = "transform 0.24s cubic-bezier(0.3, 0.7, 0.4, 1)";
+      track.style.transform = `translateY(${targetY}px)`;
+      sfxClunk(false);
+      machine.classList.add("stopped-flash");
+      setTimeout(() => machine.classList.remove("stopped-flash"), 450);
+    }, 1900);
+
+    // Отсчёт 3-2-1 — только когда барабан встал на 🍀🍀🍀 (~2.2 c торможения)
+    setTimeout(runCountdown, 2200);
+
+    // ...затем золотой билет выезжает поверх автомата
+    setTimeout(() => {
+      document.getElementById("finalWinnerName").textContent = FIXED_WINNER.name;
+      document.getElementById("finalWinnerTicket").textContent = FIXED_WINNER.ticket;
+      document.getElementById("finalWinnerPrize").textContent = "Приз: «" + PRIZE_NAME + "»";
+      document.getElementById("winnerCard").style.display = "block";
+      launchConfetti();
+      playFanfare();
+      sfxShimmer();
+    }, 4700);
+  }
+
+  // ===== Отсчёт 3-2-1 перед объявлением победителя =====
+  function runCountdown() {
+    const cd = document.getElementById("countdown");
+    if (!cd) return;
+    ["3", "2", "1"].forEach((digit, i) => {
+      setTimeout(() => {
+        cd.textContent = digit;
+        cd.classList.remove("show");
+        void cd.offsetWidth; // перезапуск анимации
+        cd.classList.add("show");
+        sfxCountBeep(i === 2 ? 1320 : 880);
+      }, 350 + i * 700);
+    });
+  }
+
+  function sfxCountBeep(freq) {
+    if (!audioCtx || !isSoundOn) return;
+    const t = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = "square";
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.07, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    o.connect(g); g.connect(sfxBus);
+    o.start(t); o.stop(t + 0.18);
+  }
+
+  // ===== Рычаг: протягивание рукой с храповиком, кланк и возврат пружиной =====
+  const leverEl = document.getElementById("lever");
+  const leverArm = leverEl.querySelector(".lever-arm");
+  let dragState = null;
+  const LEVER_TRAVEL_PX = 72;   // ход руки вниз для полного срабатывания
+  const LEVER_STEPS = 6;        // щелчков храповика на полный ход
+
+  function setLeverAngle(p, springBack = false) {
+    leverEl.classList.toggle("snap-back", springBack);
+    leverArm.style.transform = `rotate(${6 + Math.max(0, Math.min(1, p)) * 46}deg)`;
+  }
+
+  function resetLever() {
+    dragState = null;
+    leverEl.classList.remove("pulled", "snap-back");
+    setLeverAngle(0);
+  }
+
+  function releaseLever(commit) {
+    if (!dragState) return;
+    dragState = null;
+    if (commit && !isStopping && spinPhase !== "stopped" && spinPhase !== "holding") {
+      leverEl.classList.add("pulled");
+      sfxClunk(true);
+      setLeverAngle(1.1);
+      setTimeout(() => setLeverAngle(0, true), 240);
+      stopSlot();
+    } else {
+      sfxSpring();
+      setLeverAngle(0, true);
+    }
+  }
+
+  leverEl.addEventListener("pointerdown", e => {
+    if (isStopping || spinPhase === "stopped" || spinPhase === "holding") return; // после дёргания рычаг мёртв
+    dragState = { y0: e.clientY, pulled: 0, lastStep: 0 };
+    leverEl.setPointerCapture(e.pointerId);
+    leverEl.classList.remove("pulled");
+    e.preventDefault();
+  });
+
+  leverEl.addEventListener("pointermove", e => {
+    if (!dragState) return;
+    const p = Math.max(0, Math.min(1, (e.clientY - dragState.y0) / LEVER_TRAVEL_PX));
+    dragState.pulled = p;
+    setLeverAngle(p);
+    const step = Math.floor(p * LEVER_STEPS);
+    if (step !== dragState.lastStep) {
+      dragState.lastStep = step;
+      sfxRatchet();
+    }
+    if (p >= 1) releaseLever(true);
+  });
+
+  leverEl.addEventListener("pointerup", () => {
+    if (dragState) releaseLever(dragState.pulled >= 0.8);
+  });
+  leverEl.addEventListener("pointercancel", () => releaseLever(false));
+
+  // Клавиатура: плавный автопротяг рычага
+  function leverKeyboardAct() {
+    if (isStopping || spinPhase === "stopped" || spinPhase === "holding" || dragState) return;
+    let p = 0;
+    const iv = setInterval(() => {
+      p = Math.min(1, p + 0.18);
+      setLeverAngle(p);
+      sfxRatchet();
+      if (p >= 1) {
+        clearInterval(iv);
+        dragState = { y0: 0, pulled: 1, lastStep: LEVER_STEPS };
+        releaseLever(true);
+      }
+    }, 45);
+  }
+  leverEl.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      leverKeyboardAct();
+    }
+  });
+
+  // ===== Золотой билет: 3D-наклон за курсором =====
+  const tiltEl = document.querySelector(".ticket-tilt");
+  if (tiltEl) {
+    tiltEl.addEventListener("pointermove", e => {
+      const card = document.getElementById("winnerCard");
+      if (!card || card.style.display === "none") return;
+      const r = tiltEl.getBoundingClientRect();
+      const dx = (e.clientX - r.left) / r.width - 0.5;
+      const dy = (e.clientY - r.top) / r.height - 0.5;
+      tiltEl.style.transition = "transform 0.08s linear";
+      tiltEl.style.transform = `perspective(750px) rotateX(${(-dy * 9).toFixed(2)}deg) rotateY(${(dx * 11).toFixed(2)}deg)`;
+    });
+    tiltEl.addEventListener("pointerleave", () => {
+      tiltEl.style.transition = "transform 0.5s ease";
+      tiltEl.style.transform = "";
+    });
+  }
+
+  // Конфетти в финале
+  function launchConfetti() {
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const pieces = Array.from({ length: 100 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      r: Math.random() * 6 + 4,
+      c: ["#f5b700", "#ff2a55", "#00f5d4", "#ffffff", "#9b5de5"][Math.floor(Math.random() * 5)],
+      v: Math.random() * 3 + 2.5
+    }));
+
+    let frames = 0;
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        ctx.fillStyle = p.c;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        p.y += p.v;
+      });
+      frames++;
+      if (frames < 160) requestAnimationFrame(draw);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    draw();
+  }
+
+  // =========================================================
+  // ЗВУК: синтез через Web Audio, без внешних файлов.
+  // Мелодия — оригинальная «волшебная» миниатюра (минор,
+  // колокольчики-челеста), НЕ копия защищённой темы из Гарри Поттера.
+  // Браузеры блокируют автоплей: музыка стартует с первого касания страницы.
+  // =========================================================
+  let audioCtx = null;
+  let bgGain = null;
+  let bgTimer = null;
+  let bgNext = 0;
+  let isSoundOn = true;
+  let reverbSend = null;
+  let sfxBus = null;      // шина звуков механики (не зависит от громкости музыки)
+  let noiseBuf = null;    // общий шумовой буфер для щелчков/лязга
+  let bgCycle = 0;        // номер круга аранжировки (для вариаций)
+
+  const midiF = m => 440 * Math.pow(2, (m - 69) / 12);
+  const BEAT = 60 / 132;         // восьмая в 3/8 — лёгкий «вальсовый» пульс
+  const PATTERN_BEATS = 48;      // 16 тактов 3/8
+
+  // Ля минор, 3/8: хроматические «мерцания» полутонами вокруг тоники (E-F)
+  // и доминанты (D#-E), взлёт к верхней тонике через арпеджио — приёмы жанра,
+  // мелодическая линия собственная.
+  // [нота MIDI, доля старта (в восьмых), длительность в восьмых]
+  const MELODY = [
+    [76, 0, 2],    [77, 2, 1],
+    [76, 3, 2],    [75, 4, 1],
+    [81, 6, 1],    [84, 7, 1],   [83, 8, 1],
+    [81, 9, 2],    [76, 11, 1],
+    [77, 12, 1],   [76, 13, 1],  [74, 14, 1],
+    [72, 15, 3],
+    [74, 18, 1],   [76, 19, 1],  [77, 20, 1],
+    [76, 21, 2],
+    [75, 24, 0.5], [76, 24.5, 0.5], [75, 25, 0.5], [76, 25.5, 0.5], [71, 26, 1],
+    [69, 27, 3],
+    [81, 30, 1],   [84, 31, 1],  [88, 32, 1],
+    [86, 33, 2],   [83, 35, 1],
+    [84, 36, 1],   [83, 37, 1],  [81, 38, 1],
+    [80, 39, 3],
+    [81, 42, 1],   [83, 43, 1],  [84, 44, 1],
+    [83, 45, 2]
+  ];
+  // бас: нота на первую восьмую каждого такта [MIDI, доля]
+  const BASS = [
+    [45, 0],  [45, 3],  [45, 6],  [40, 9],
+    [38, 12], [48, 15], [38, 18], [40, 21],
+    [40, 24], [45, 27], [45, 30], [43, 33],
+    [45, 36], [40, 39], [45, 42], [40, 45]
+  ];
+
+  // Гармония по тактам (16 тактов 3/8) — подобрана под мелодическую линию.
+  // Арпеджио на 2-й и 3-й восьмых такта даёт «вальсовый» аккомпанемент арфы.
+  const BAR_CHORDS = ["Am", "Am", "Dm", "Am", "Dm", "C", "Dm", "E", "E", "Am", "Am", "F", "Am", "E", "Am", "E"];
+  const ARP_TONES = { Am: [69, 64], Dm: [65, 69], E: [68, 71], C: [64, 67], F: [69, 65] };
+  const ARP = [];
+  BAR_CHORDS.forEach((ch, bar) => {
+    const [a, b] = ARP_TONES[ch];
+    ARP.push([a, bar * 3 + 1], [b, bar * 3 + 2]);
+  });
+
+  function ensureAudio() {
+    if (audioCtx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioCtx = new AC();
+    bgGain = audioCtx.createGain();
+    bgGain.gain.value = 0.0001;
+    bgGain.connect(audioCtx.destination);
+    // шина механических звуков — играет даже когда музыка приглушена фанфарой
+    sfxBus = audioCtx.createGain();
+    sfxBus.gain.value = isSoundOn ? 1 : 0.0001;
+    sfxBus.connect(audioCtx.destination);
+    // общий шумовой буфер для щелчков храповика и лязга
+    noiseBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * 0.5), audioCtx.sampleRate);
+    const nd = noiseBuf.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    // самодельный реверб: затухающий шумовой импульс как «зал»; уходит прямо в выход,
+    // чтобы им пользовались и музыка, и эффекты
+    const len = Math.floor(audioCtx.sampleRate * 1.8);
+    const ir = audioCtx.createBuffer(2, len, audioCtx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = ir.getChannelData(ch);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+    }
+    const convolver = audioCtx.createConvolver();
+    convolver.buffer = ir;
+    reverbSend = audioCtx.createGain();
+    reverbSend.gain.value = 1;
+    const reverbWet = audioCtx.createGain();
+    reverbWet.gain.value = 0.4;
+    reverbSend.connect(convolver);
+    convolver.connect(reverbWet);
+    reverbWet.connect(audioCtx.destination);
+  }
+
+  // колокольчик-челеста: синус с обертонами и длинным затуханием
+  function bellNote(midi, when, vol) {
+    const partials = [[1, 1], [2, 0.45], [3, 0.22], [4.2, 0.08], [6, 0.035]];
+    partials.forEach(([mult, amp]) => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = "sine";
+      o.frequency.value = midiF(midi) * mult;
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(vol * amp, when + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + 1.6 / Math.sqrt(mult));
+      o.connect(g);
+      g.connect(bgGain);
+      if (reverbSend) g.connect(reverbSend);
+      o.start(when); o.stop(when + 1.7);
+    });
+  }
+
+  function padNote(midi, when) {
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = "triangle";
+    o.frequency.value = midiF(midi);
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.linearRampToValueAtTime(0.055, when + 0.4);
+    g.gain.linearRampToValueAtTime(0.0001, when + 3 * BEAT);
+    o.connect(g); g.connect(bgGain);
+    o.start(when); o.stop(when + 3 * BEAT + 0.1);
+  }
+
+  // щипок арфы (аккомпанемент): короткий затухающий треугольник под фильтром
+  function arpNote(midi, when, vol) {
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    const flt = audioCtx.createBiquadFilter();
+    flt.type = "lowpass";
+    flt.frequency.value = 2200;
+    flt.Q.value = 0.7;
+    o.type = "triangle";
+    o.frequency.value = midiF(midi);
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.exponentialRampToValueAtTime(vol, when + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + 0.5);
+    o.connect(flt); flt.connect(g); g.connect(bgGain);
+    if (reverbSend) g.connect(reverbSend);
+    o.start(when); o.stop(when + 0.55);
+  }
+
+  // динамическая дуга круга: тихий вход — подъём — затухание к концу
+  function dynVolFor(beat) {
+    const bar = Math.floor(beat / 3);
+    if (bar < 4) return 1;
+    if (bar < 11) return 1.12;
+    return 1 - (bar - 11) * 0.06;
+  }
+
+  function schedulePattern(startT, cycle) {
+    const accent = cycle % 2 === 1; // каждый второй круг — серебристое эхо сверху
+    MELODY.forEach(([m, b, dur]) => {
+      const when = startT + b * BEAT;
+      const v = 0.125 * dynVolFor(b);
+      bellNote(m, when, v);
+      bellNote(m + 12, when + 0.05, v * 0.28); // верхний «глокеншпиль-отголосок»
+      if (accent) bellNote(m + 24, when + BEAT, 0.02);
+    });
+    ARP.forEach(([m, b], i) => arpNote(m, startT + b * BEAT, i % 2 === 0 ? 0.05 : 0.042));
+    BASS.forEach(([m, b]) => padNote(m, startT + b * BEAT));
+  }
+
+  function bgTick() {
+    if (!audioCtx || !isSoundOn) return;
+    const t = audioCtx.currentTime;
+    if (bgNext < t) bgNext = t + 0.05;
+    while (bgNext < t + 0.9) {
+      schedulePattern(bgNext, bgCycle++);
+      bgNext += PATTERN_BEATS * BEAT;
+    }
+  }
+
+  function startBackgroundMusic() {
+    ensureAudio();
+    if (!audioCtx) return;
+    audioCtx.resume();
+    if (bgTimer) return;
+    bgNext = audioCtx.currentTime + 0.1;
+    bgTimer = setInterval(bgTick, 400);
+    if (isSoundOn) {
+      bgGain.gain.cancelScheduledValues(audioCtx.currentTime);
+      bgGain.gain.setTargetAtTime(1, audioCtx.currentTime, 0.6);
+    }
+    bgTick();
+  }
+
+  // ===== SFX механики бандита: щелчки, храповик, лязг, пружина, сияние =====
+  function sfxTick(vol = 0.04) {
+    if (!audioCtx || !isSoundOn) return;
+    const t = audioCtx.currentTime;
+    const src = audioCtx.createBufferSource();
+    src.buffer = noiseBuf;
+    const f = audioCtx.createBiquadFilter();
+    f.type = "highpass";
+    f.frequency.value = 2600;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
+    src.connect(f); f.connect(g); g.connect(sfxBus);
+    src.start(t, Math.random() * 0.3); src.stop(t + 0.04);
+  }
+
+  function sfxRatchet() {
+    if (!audioCtx || !isSoundOn) return;
+    const t = audioCtx.currentTime;
+    [[1150, 0.05], [1750, 0.03]].forEach(([fr, v]) => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = "square";
+      o.frequency.value = fr * (0.96 + Math.random() * 0.08);
+      g.gain.setValueAtTime(v, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
+      o.connect(g); g.connect(sfxBus);
+      o.start(t); o.stop(t + 0.04);
+    });
+  }
+
+  function sfxClunk(big = false) {
+    if (!audioCtx || !isSoundOn) return;
+    const t = audioCtx.currentTime;
+    // низкий удар корпусом
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(big ? 110 : 150, t);
+    o.frequency.exponentialRampToValueAtTime(big ? 45 : 70, t + 0.12);
+    g.gain.setValueAtTime(big ? 0.4 : 0.22, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (big ? 0.3 : 0.18));
+    o.connect(g); g.connect(sfxBus);
+    o.start(t); o.stop(t + 0.32);
+    // металлический шелест сверху
+    const src = audioCtx.createBufferSource();
+    src.buffer = noiseBuf;
+    const f = audioCtx.createBiquadFilter();
+    f.type = "bandpass";
+    f.frequency.value = big ? 900 : 1400;
+    f.Q.value = 0.8;
+    const ng = audioCtx.createGain();
+    ng.gain.setValueAtTime(big ? 0.18 : 0.1, t);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    src.connect(f); f.connect(ng); ng.connect(sfxBus);
+    src.start(t, Math.random() * 0.3); src.stop(t + 0.1);
+  }
+
+  function sfxSpring() {
+    if (!audioCtx || !isSoundOn) return;
+    const t = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(520, t);
+    o.frequency.exponentialRampToValueAtTime(140, t + 0.16);
+    g.gain.setValueAtTime(0.12, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+    o.connect(g); g.connect(sfxBus);
+    o.start(t); o.stop(t + 0.2);
+  }
+
+  // серебристое сияние при раскрытии джекпота — свой колокольный каскад на шину SFX
+  function sfxShimmer() {
+    if (!audioCtx || !isSoundOn) return;
+    const t0 = audioCtx.currentTime + 0.02;
+    [76, 79, 83, 86, 88, 91].forEach((m, i) => {
+      const when = t0 + i * 0.07;
+      [[1, 1], [2, 0.4], [3, 0.18]].forEach(([mult, amp]) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "sine";
+        o.frequency.value = midiF(m) * mult;
+        g.gain.setValueAtTime(0.0001, when);
+        g.gain.exponentialRampToValueAtTime(0.05 * amp, when + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, when + 0.9 / Math.sqrt(mult));
+        o.connect(g); g.connect(sfxBus);
+        if (reverbSend) g.connect(reverbSend);
+        o.start(when); o.stop(when + 1);
+      });
+    });
+  }
+
+  // фанфара победителя: восходящее арпеджио + мажорный аккорд (медные синтезом)
+  function brassNote(midi, when, dur, vol) {
+    const f = midiF(midi);
+    const g = audioCtx.createGain();
+    const flt = audioCtx.createBiquadFilter();
+    flt.type = "lowpass";
+    flt.frequency.value = Math.min(f * 6, 2600);
+    flt.Q.value = 1;
+    [["sawtooth", 1, 1], ["square", 0.5, 1.003]].forEach(([type, amp, detune]) => {
+      const o = audioCtx.createOscillator();
+      const og = audioCtx.createGain();
+      o.type = type;
+      o.frequency.value = f * detune;
+      og.gain.value = amp;
+      o.connect(og); og.connect(flt);
+      o.start(when); o.stop(when + dur + 0.15);
+    });
+    flt.connect(g); g.connect(sfxBus || audioCtx.destination);
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.linearRampToValueAtTime(vol, when + 0.025);
+    g.gain.setValueAtTime(vol, when + dur * 0.7);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+  }
+
+  function playFanfare() {
+    if (!audioCtx || !isSoundOn) return;
+    const t0 = audioCtx.currentTime + 0.05;
+    // приглушаем фоновую мелодию на время фанфар
+    bgGain.gain.setTargetAtTime(0.25, t0, 0.15);
+    bgGain.gain.setTargetAtTime(1, t0 + 3.2, 0.6);
+    [[67, 0, 0.2], [72, 0.16, 0.2], [76, 0.32, 0.2], [79, 0.48, 0.75]].forEach(([m, dt, d]) =>
+      brassNote(m, t0 + dt, d, 0.11)
+    );
+    [72, 76, 79, 84].forEach(m => brassNote(m, t0 + 1.1, 1.5, 0.09));
+    bellNote(96, t0 + 1.1, 0.07);
+  }
+
+  const musicToggle = document.getElementById("musicToggle");
+  musicToggle.addEventListener("click", e => {
+    e.stopPropagation();
+    isSoundOn = !isSoundOn;
+    musicToggle.textContent = isSoundOn ? "🔊" : "🔇";
+    if (isSoundOn) startBackgroundMusic();
+    if (audioCtx) {
+      bgGain.gain.setTargetAtTime(isSoundOn ? 1 : 0.0001, audioCtx.currentTime, 0.2);
+      if (sfxBus) sfxBus.gain.setTargetAtTime(isSoundOn ? 1 : 0.0001, audioCtx.currentTime, 0.15);
+    }
+  });
+
+  // автоплей заблокирован до жеста пользователя — ловим первый тап/клавишу
+  ["pointerdown", "keydown"].forEach(evt =>
+    document.addEventListener(evt, startBackgroundMusic, { passive: true })
+  );
+
+  renderTickets();
+</script>
+</body>
+</html>
